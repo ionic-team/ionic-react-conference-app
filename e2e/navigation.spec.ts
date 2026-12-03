@@ -1,6 +1,13 @@
+import type { Locator } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
 import { login, navigateFromMenu, openMenu, openSchedule, visiblePage, visibleTitle } from './helpers';
+
+const pickAppearance = async (menu: Locator, appearance: string) => {
+  const radio = menu.getByRole('radio', { name: appearance });
+  await radio.click();
+  await expect(radio).toBeChecked();
+};
 
 test.describe('Navigation', () => {
   test.beforeEach(async ({ page }) => {
@@ -288,35 +295,69 @@ test.describe('Navigation', () => {
     await expect(page.getByText('Learn Ionic')).toBeVisible();
   });
 
-  test('the dark mode toggle switches the dark palette', async ({ page }) => {
-    const app = page.locator('ion-app');
-    await expect(app).not.toHaveClass(/ion-palette-dark/);
+  test('the appearance choices switch the dark palette', async ({ page }) => {
+    const html = page.locator('html');
+    await expect(html).not.toHaveClass(/ion-palette-dark/);
 
     const menu = await openMenu(page);
-    const toggle = menu.getByRole('switch', { name: 'Dark Mode' });
-    // The toggle's host element receives the pointer events, not its inner switch element.
-    const toggleHost = menu.locator('ion-toggle');
-    await toggleHost.click();
+    await pickAppearance(menu, 'Dark');
+    await expect(html).toHaveClass(/ion-palette-dark/);
 
-    await expect(toggle).toBeChecked();
-    await expect(app).toHaveClass(/ion-palette-dark/);
-
-    await toggleHost.click();
-
-    await expect(toggle).not.toBeChecked();
-    await expect(app).not.toHaveClass(/ion-palette-dark/);
+    await pickAppearance(menu, 'Light');
+    await expect(html).not.toHaveClass(/ion-palette-dark/);
   });
 
-  test('the dark mode toggle is in the menu while logged in', async ({ page }) => {
+  test('the appearance choices are in the menu while logged in', async ({ page }) => {
     await login(page, 'ionitron');
 
     const menu = await openMenu(page);
     await expect(menu.getByRole('link', { name: 'Logout', exact: true })).toBeVisible();
-    const toggle = menu.getByRole('switch', { name: 'Dark Mode' });
-    await expect(toggle).toBeVisible();
-    await menu.locator('ion-toggle').click();
+    await pickAppearance(menu, 'Dark');
 
-    await expect(toggle).toBeChecked();
-    await expect(page.locator('ion-app')).toHaveClass(/ion-palette-dark/);
+    await expect(page.locator('html')).toHaveClass(/ion-palette-dark/);
+  });
+
+  test('the System appearance follows the system setting', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.reload();
+    const html = page.locator('html');
+    await expect(html).toHaveClass(/ion-palette-dark/);
+    const menu = await openMenu(page);
+    await expect(menu.getByRole('radio', { name: 'System' })).toBeChecked();
+
+    await page.emulateMedia({ colorScheme: 'light' });
+    await expect(html).not.toHaveClass(/ion-palette-dark/);
+
+    await pickAppearance(menu, 'Dark');
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await pickAppearance(menu, 'System');
+    await page.emulateMedia({ colorScheme: 'light' });
+    await expect(html).not.toHaveClass(/ion-palette-dark/);
+  });
+
+  test('the appearance is kept after a reload', async ({ page }) => {
+    const menu = await openMenu(page);
+    await pickAppearance(menu, 'Dark');
+    await expect(page.locator('html')).toHaveClass(/ion-palette-dark/);
+
+    await page.reload();
+
+    await expect(page.locator('html')).toHaveClass(/ion-palette-dark/);
+  });
+
+  test('the app is dark before the schedule loads when the system prefers dark mode', async ({ page }) => {
+    let loadSchedule = () => {};
+    const scheduleHeld = new Promise<void>((resolve) => (loadSchedule = resolve));
+    await page.route('**/assets/data/data.json', async (route) => {
+      await scheduleHeld;
+      await route.continue();
+    });
+    await page.emulateMedia({ colorScheme: 'dark' });
+
+    await page.goto('/tabs/schedule');
+
+    await expect(page.locator('html')).toHaveClass(/ion-palette-dark/);
+    await expect(page.locator('ion-app')).toHaveCount(0);
+    loadSchedule();
   });
 });

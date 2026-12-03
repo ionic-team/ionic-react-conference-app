@@ -36,7 +36,7 @@ import './App.scss';
 
 import { IonApp, IonRouterOutlet, IonSplitPane, setupIonicReact } from '@ionic/react';
 import { IonReactRouter } from '@ionic/react-router';
-import React, { useEffect } from 'react';
+import React, { useEffect, useLayoutEffect } from 'react';
 import { Route } from 'react-router-dom';
 
 import HomeOrTutorial from './components/HomeOrTutorial';
@@ -48,6 +48,7 @@ import { LeaveGuardProvider } from './data/LeaveGuardProvider';
 import { connect } from './data/connect';
 import { loadConfData } from './data/sessions/sessions.actions';
 import { setIsLoggedIn, setUsername, loadUserData } from './data/user/user.actions';
+import type { Appearance } from './data/user/user.state';
 import type { Schedule } from './models/Schedule';
 import Account from './pages/Account';
 import Login from './pages/Login';
@@ -55,6 +56,7 @@ import MainTabs from './pages/MainTabs';
 import Signup from './pages/Signup';
 import Support from './pages/Support';
 import Tutorial from './pages/Tutorial';
+import { useSystemDarkMode } from './util/useSystemDarkMode';
 
 setupIonicReact();
 
@@ -69,7 +71,7 @@ const App: React.FC = () => {
 };
 
 interface StateProps {
-  darkMode: boolean;
+  appearance: Appearance;
   schedule: Schedule;
 }
 
@@ -83,13 +85,20 @@ interface DispatchProps {
 interface IonicAppProps extends StateProps, DispatchProps {}
 
 const IonicApp: React.FC<IonicAppProps> = ({
-  darkMode,
+  appearance,
   schedule,
   setIsLoggedIn,
   setUsername,
   loadConfData,
   loadUserData,
 }) => {
+  const systemDarkMode = useSystemDarkMode();
+  const darkMode = appearance === 'dark' || (appearance === 'system' && systemDarkMode);
+
+  useLayoutEffect(() => {
+    document.documentElement.classList.toggle('ion-palette-dark', darkMode);
+  }, [darkMode]);
+
   useEffect(() => {
     loadUserData();
     loadConfData();
@@ -99,7 +108,7 @@ const IonicApp: React.FC<IonicAppProps> = ({
   return schedule.groups.length === 0 ? (
     <div></div>
   ) : (
-    <IonApp className={`${darkMode ? 'ion-palette-dark' : ''}`}>
+    <IonApp>
       <IonReactRouter>
         <IonSplitPane contentId="main">
           <Menu />
@@ -137,7 +146,7 @@ export default App;
 
 const IonicAppConnected = connect<{}, StateProps, DispatchProps>({
   mapStateToProps: (state) => ({
-    darkMode: state.user.darkMode,
+    appearance: state.user.appearance,
     schedule: state.data.schedule,
   }),
   mapDispatchToProps: {

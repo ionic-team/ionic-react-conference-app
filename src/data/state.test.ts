@@ -13,11 +13,16 @@ import {
   updateFilteredTracks,
 } from './sessions/sessions.actions';
 import { initialState, reducers } from './state';
-import { setDarkMode, setData as setUserData, setLoading as setUserLoading } from './user/user.actions';
+import { setData as setUserData, setLoading as setUserLoading } from './user/user.actions';
 
 describe('initialState', () => {
   it('starts logged out, before the tutorial, with no conference data', () => {
-    expect(initialState.user).toEqual({ hasSeenTutorial: false, darkMode: false, isLoggedin: false, loading: false });
+    expect(initialState.user).toEqual({
+      hasSeenTutorial: false,
+      appearance: 'system',
+      isLoggedin: false,
+      loading: false,
+    });
     expect(initialState.data.schedule.groups).toEqual([]);
     expect(initialState.data.favorites).toEqual([]);
     expect(initialState.data.menuEnabled).toBe(true);
@@ -87,7 +92,7 @@ describe('user reducer', () => {
     state = reducers(state, { type: 'set-has-seen-tutorial', hasSeenTutorial: false });
     expect(state.user.hasSeenTutorial).toBe(false);
 
-    expect(reducers(state, setDarkMode(true)).user.darkMode).toBe(true);
+    expect(reducers(state, { type: 'set-appearance', appearance: 'dark' }).user.appearance).toBe('dark');
   });
 });
 
@@ -102,7 +107,7 @@ describe('locations reducer', () => {
 describe('combined reducers', () => {
   it('keeps the other slices when one changes', () => {
     const state = makeState();
-    const next = reducers(state, setDarkMode(true));
+    const next = reducers(state, { type: 'set-appearance', appearance: 'dark' });
 
     expect(next.data).toBe(state.data);
     expect(next.locations).toBe(state.locations);

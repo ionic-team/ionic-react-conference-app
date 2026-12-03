@@ -11,8 +11,8 @@ export function userReducer(state: UserState, action: UserActions): UserState {
       return { ...state, username: action.username };
     case 'set-has-seen-tutorial':
       return { ...state, hasSeenTutorial: action.hasSeenTutorial };
-    case 'set-dark-mode':
-      return { ...state, darkMode: action.darkMode };
+    case 'set-appearance':
+      return { ...state, appearance: action.appearance };
     case 'set-is-loggedin':
       return { ...state, isLoggedin: action.loggedIn };
   }

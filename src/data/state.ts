@@ -18,7 +18,7 @@ export const initialState: AppState = {
   },
   user: {
     hasSeenTutorial: false,
-    darkMode: false,
+    appearance: 'system',
     isLoggedin: false,
     loading: false,
   },
