@@ -3,7 +3,15 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { getConfData, getUserData, setHasSeenTutorialData, setIsLoggedInData, setUsernameData } from './dataApi';
+import {
+  getConfData,
+  getAppearanceData,
+  getUserData,
+  setAppearanceData,
+  setHasSeenTutorialData,
+  setIsLoggedInData,
+  setUsernameData,
+} from './dataApi';
 
 vi.mock('@capacitor/preferences', () => {
   const store = new Map<string, string>();
@@ -108,5 +116,24 @@ describe('user data', () => {
 
     expect(Preferences.remove).toHaveBeenCalledWith({ key: 'username' });
     expect((await getUserData()).username).toBeUndefined();
+  });
+
+  it('uses the System appearance until one is saved', async () => {
+    expect(await getAppearanceData()).toBe('system');
+  });
+
+  it('saves and reads back the appearance', async () => {
+    await setAppearanceData('dark');
+    expect(Preferences.set).toHaveBeenCalledWith({ key: 'appearance', value: 'dark' });
+    expect(await getAppearanceData()).toBe('dark');
+
+    await setAppearanceData('light');
+    expect(await getAppearanceData()).toBe('light');
+  });
+
+  it('uses the System appearance when the saved one is not a choice', async () => {
+    await Preferences.set({ key: 'appearance', value: 'true' });
+
+    expect(await getAppearanceData()).toBe('system');
   });
 });

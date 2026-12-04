@@ -1,5 +1,5 @@
 import { IonRouterContext, NavContext } from '@ionic/react';
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import type { PropsWithChildren } from 'react';
 import { useContext, useEffect } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -95,18 +95,6 @@ describe('Menu', () => {
     // It opens the schedule directly, not the /logout route, so Ionic transitions away from the page that is showing.
     expect(push).toHaveBeenCalledWith('/tabs/schedule', 'none');
     expect(await screen.findByText('Login')).toBeInTheDocument();
-  });
-
-  it('toggles dark mode', async () => {
-    renderWithState(<Menu />, { state: makeState() });
-    const toggle = (await screen.findByText('Dark Mode')) as HTMLIonToggleElement;
-    expect(toggle.checked).toBe(false);
-
-    fireEvent.click(toggle);
-    await waitFor(() => expect(toggle.checked).toBe(true));
-
-    fireEvent.click(toggle);
-    await waitFor(() => expect(toggle.checked).toBe(false));
   });
 
   it('asks the page that is showing before opening another page', async () => {

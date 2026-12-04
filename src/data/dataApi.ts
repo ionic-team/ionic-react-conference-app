@@ -5,6 +5,7 @@ import type { Schedule, Session } from '../models/Schedule';
 import type { Speaker } from '../models/Speaker';
 
 import type { ConfState } from './sessions/conf.state';
+import type { Appearance } from './user/user.state';
 
 const dataUrl = '/assets/data/data.json';
 const locationsUrl = '/assets/data/locations.json';
@@ -12,6 +13,8 @@ const locationsUrl = '/assets/data/locations.json';
 const HAS_LOGGED_IN = 'hasLoggedIn';
 const HAS_SEEN_TUTORIAL = 'hasSeenTutorial';
 const USERNAME = 'username';
+const APPEARANCE = 'appearance';
+const APPEARANCES: Appearance[] = ['system', 'light', 'dark'];
 
 export const getConfData = async (): Promise<
   Pick<ConfState, 'schedule' | 'sessions' | 'locations' | 'speakers' | 'allTracks' | 'filteredTracks'>
@@ -68,6 +71,15 @@ export const setHasSeenTutorialData = async (hasSeenTutorial: boolean): Promise<
     key: HAS_SEEN_TUTORIAL,
     value: JSON.stringify(hasSeenTutorial),
   });
+};
+
+export const getAppearanceData = async (): Promise<Appearance> => {
+  const { value } = await Storage.get({ key: APPEARANCE });
+  return APPEARANCES.find((appearance) => appearance === value) ?? 'system';
+};
+
+export const setAppearanceData = async (appearance: Appearance): Promise<void> => {
+  await Storage.set({ key: APPEARANCE, value: appearance });
 };
 
 export const setUsernameData = async (username?: string): Promise<void> => {

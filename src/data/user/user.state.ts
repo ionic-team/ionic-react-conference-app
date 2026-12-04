@@ -1,7 +1,9 @@
+export type Appearance = 'system' | 'light' | 'dark';
+
 export interface UserState {
   isLoggedin: boolean;
   username?: string;
-  darkMode: boolean;
+  appearance: Appearance;
   hasSeenTutorial: boolean;
   loading: boolean;
 }

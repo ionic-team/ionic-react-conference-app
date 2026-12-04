@@ -3,11 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as dataApi from './dataApi';
 import { loadLocations } from './locations/locations.actions';
 import { loadConfData } from './sessions/sessions.actions';
-import { loadUserData, setHasSeenTutorial, setIsLoggedIn, setUsername } from './user/user.actions';
+import { loadUserData, setAppearance, setHasSeenTutorial, setIsLoggedIn, setUsername } from './user/user.actions';
 
 vi.mock('./dataApi', () => ({
   getConfData: vi.fn(),
   getUserData: vi.fn(),
+  getAppearanceData: vi.fn(),
+  setAppearanceData: vi.fn(),
   setIsLoggedInData: vi.fn(),
   setHasSeenTutorialData: vi.fn(),
   setUsernameData: vi.fn(),
@@ -43,13 +45,14 @@ describe('loadUserData', () => {
   it('loads the saved user data between loading flags', async () => {
     const data = { isLoggedin: true, hasSeenTutorial: true, username: 'ionitron' };
     vi.mocked(dataApi.getUserData).mockResolvedValue(data);
+    vi.mocked(dataApi.getAppearanceData).mockResolvedValue('light');
     const dispatch = vi.fn();
 
     await loadUserData()(dispatch);
 
     expect(dispatch.mock.calls.map(([action]) => action)).toEqual([
       { type: 'set-user-loading', isLoading: true },
-      { type: 'set-user-data', data },
+      { type: 'set-user-data', data: { ...data, appearance: 'light' } },
       { type: 'set-user-loading', isLoading: false },
     ]);
   });
@@ -72,6 +75,11 @@ describe('user actions that are saved', () => {
   it('setHasSeenTutorial saves the tutorial flag before returning its action', async () => {
     expect(await setHasSeenTutorial(true)(vi.fn())).toEqual({ type: 'set-has-seen-tutorial', hasSeenTutorial: true });
     expect(dataApi.setHasSeenTutorialData).toHaveBeenCalledWith(true);
+  });
+
+  it('setAppearance saves the appearance before returning its action', async () => {
+    expect(await setAppearance('dark')(vi.fn())).toEqual({ type: 'set-appearance', appearance: 'dark' });
+    expect(dataApi.setAppearanceData).toHaveBeenCalledWith('dark');
   });
 
   it('does not report the change until it has been saved', async () => {

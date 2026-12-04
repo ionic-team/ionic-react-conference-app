@@ -7,28 +7,32 @@ import {
   IonListHeader,
   IonMenu,
   IonMenuToggle,
-  IonToggle,
+  IonRadio,
+  IonRadioGroup,
   useIonRouter,
 } from '@ionic/react';
 import {
   calendarOutline,
+  contrastOutline,
   hammer,
-  moonOutline,
   help,
   informationCircleOutline,
   logIn,
   logOut,
   mapOutline,
+  moonOutline,
   peopleOutline,
   person,
   personAdd,
+  sunnyOutline,
 } from 'ionicons/icons';
 import React from 'react';
 import { useLocation } from 'react-router-dom';
 
 import { useLeaveGuard } from '../data/LeaveGuardContext';
 import { connect } from '../data/connect';
-import { setDarkMode, setIsLoggedIn, setUsername } from '../data/user/user.actions';
+import { setAppearance, setIsLoggedIn, setUsername } from '../data/user/user.actions';
+import type { Appearance } from '../data/user/user.state';
 
 import './Menu.css';
 
@@ -51,6 +55,12 @@ const routes = {
   ],
 };
 
+const appearances: { value: Appearance; label: string; icon: string }[] = [
+  { value: 'system', label: 'System', icon: contrastOutline },
+  { value: 'light', label: 'Light', icon: sunnyOutline },
+  { value: 'dark', label: 'Dark', icon: moonOutline },
+];
+
 interface Pages {
   title: string;
   path: string;
@@ -58,13 +68,13 @@ interface Pages {
   routerDirection?: string;
 }
 interface StateProps {
-  darkMode: boolean;
+  appearance: Appearance;
   isAuthenticated: boolean;
   menuEnabled: boolean;
 }
 
 interface DispatchProps {
-  setDarkMode: typeof setDarkMode;
+  setAppearance: typeof setAppearance;
   setIsLoggedIn: typeof setIsLoggedIn;
   setUsername: typeof setUsername;
 }
@@ -72,9 +82,9 @@ interface DispatchProps {
 interface MenuProps extends StateProps, DispatchProps {}
 
 const Menu: React.FC<MenuProps> = ({
-  darkMode,
+  appearance,
   isAuthenticated,
-  setDarkMode,
+  setAppearance,
   setIsLoggedIn,
   setUsername,
   menuEnabled,
@@ -126,12 +136,23 @@ const Menu: React.FC<MenuProps> = ({
         <IonList lines="none">
           <IonListHeader>Account</IonListHeader>
           {isAuthenticated ? renderlistItems(routes.loggedInPages) : renderlistItems(routes.loggedOutPages)}
-          <IonItem>
-            <IonIcon slot="start" icon={moonOutline} aria-hidden="true"></IonIcon>
-            <IonToggle checked={darkMode} onClick={() => setDarkMode(!darkMode)}>
-              Dark Mode
-            </IonToggle>
-          </IonItem>
+        </IonList>
+        <IonList className="appearance-list" lines="none">
+          <IonListHeader id="appearance-header">Appearance</IonListHeader>
+          <IonRadioGroup
+            aria-labelledby="appearance-header"
+            value={appearance}
+            onIonChange={(e) => setAppearance(e.detail.value)}
+          >
+            {appearances.map((choice) => (
+              <IonItem key={choice.value}>
+                <IonIcon slot="start" icon={choice.icon} aria-hidden="true" />
+                <IonRadio value={choice.value} justify="space-between" mode="ios">
+                  {choice.label}
+                </IonRadio>
+              </IonItem>
+            ))}
+          </IonRadioGroup>
         </IonList>
         <IonList lines="none">
           <IonListHeader>Tutorial</IonListHeader>
@@ -153,12 +174,12 @@ const Menu: React.FC<MenuProps> = ({
 
 export default connect<{}, StateProps, {}>({
   mapStateToProps: (state) => ({
-    darkMode: state.user.darkMode,
+    appearance: state.user.appearance,
     isAuthenticated: state.user.isLoggedin,
     menuEnabled: state.data.menuEnabled,
   }),
   mapDispatchToProps: {
-    setDarkMode,
+    setAppearance,
     setIsLoggedIn,
     setUsername,
   },
