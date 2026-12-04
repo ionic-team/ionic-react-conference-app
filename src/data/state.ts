@@ -12,6 +12,7 @@ export const initialState: AppState = {
     locations: [],
     allTracks: [],
     filteredTracks: [],
+    favoritesOnly: false,
     mapCenterId: 0,
     loading: false,
     menuEnabled: true,
