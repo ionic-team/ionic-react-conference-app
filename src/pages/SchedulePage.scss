@@ -15,6 +15,60 @@
     --background-activated: var(--ion-color-step-250, #d9d9d9);
   }
 
+  .filtered-by {
+    display: block;
+    width: 100%;
+    padding: 4px 16px 8px;
+    border: 0;
+    background: none;
+    color: var(--ion-color-step-600, #666);
+    font-family: inherit;
+    font-size: 13px;
+    text-align: center;
+    cursor: pointer;
+  }
+
+  .filtered-by-value {
+    color: var(--ion-color-primary);
+  }
+
+  .filter-chips {
+    display: flex;
+    gap: 8px;
+    padding: 16px 16px 8px;
+  }
+
+  .filter-chip {
+    display: inline-flex;
+    position: relative;
+    align-items: center;
+    gap: 4px;
+    height: 32px;
+    padding: 0 12px;
+    overflow: hidden;
+    border: 0;
+    border-radius: 16px;
+    background: rgba(var(--ion-text-color-rgb, 0, 0, 0), 0.12);
+    color: rgba(var(--ion-text-color-rgb, 0, 0, 0), 0.87);
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .filter-chip ion-icon {
+    font-size: 18px;
+  }
+
+  .filter-chip-selected {
+    padding-inline-start: 8px;
+    background: rgba(var(--ion-color-primary-rgb), 0.12);
+    color: var(--ion-color-primary);
+  }
+
+  .favorite-indicator {
+    font-size: 16px;
+  }
+
   ion-item-sliding.track-ionic ion-label {
     border-left: 2px solid var(--ion-color-primary);
     padding-left: 10px;

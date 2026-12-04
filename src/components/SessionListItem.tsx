@@ -1,5 +1,6 @@
 import type { AlertButton } from '@ionic/react';
-import { IonItemSliding, IonItem, IonLabel, IonItemOptions, IonItemOption, useIonToast } from '@ionic/react';
+import { IonIcon, IonItemSliding, IonItem, IonLabel, IonItemOptions, IonItemOption, useIonToast } from '@ionic/react';
+import { star } from 'ionicons/icons';
 import React, { useRef } from 'react';
 
 import type { Session } from '../models/Schedule';
@@ -80,6 +81,9 @@ const SessionListItem: React.FC<SessionListItemProps> = ({
             {session.location}
           </p>
         </IonLabel>
+        {isFavorite && (
+          <IonIcon className="favorite-indicator" slot="end" icon={star} color="warning" aria-label="Favorite" />
+        )}
       </IonItem>
       <IonItemOptions>
         {listType === 'favorites' ? (

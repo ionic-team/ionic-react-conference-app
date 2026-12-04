@@ -81,14 +81,18 @@ export const navigateFromMenu = async (page: Page, name: string): Promise<void> 
 };
 
 /**
- * Switches the schedule between its All and Favorites segments.
+ * Turns the filter's Favorites only toggle on or off and applies the filter.
  */
-export const showSegment = async (page: Page, name: 'All' | 'Favorites'): Promise<void> => {
-  const schedule = visiblePage(page, 'schedule-page');
-  // The segment button's host receives the pointer events, not its inner tab element.
-  await schedule.locator('ion-segment-button', { hasText: name }).click();
-  // Wait for the switch so the other segment's sessions aren't matched while they're still showing.
-  await expect(schedule.getByRole('tab', { name })).toHaveAttribute('aria-selected', 'true');
+export const showFavoritesOnly = async (page: Page, on: boolean): Promise<void> => {
+  await filterButton(page).click();
+  const modal = page.locator('ion-modal');
+  const toggle = modal.getByRole('switch', { name: 'Favorites only' });
+  if ((await toggle.isChecked()) !== on) {
+    await toggle.click();
+  }
+  await expect(toggle).toBeChecked({ checked: on });
+  await modal.getByRole('button', { name: 'Done' }).click();
+  await expect(modal).toBeHidden();
 };
 
 // The back button is labelled back in md and shows a Back label in iOS.

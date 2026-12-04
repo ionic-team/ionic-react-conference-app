@@ -25,7 +25,3 @@
 .ios .session-list-filter ion-list-header {
   margin-top: 10px;
 }
-
-.ios .session-list-filter ion-checkbox {
-  color: var(--ion-color-primary);
-}
