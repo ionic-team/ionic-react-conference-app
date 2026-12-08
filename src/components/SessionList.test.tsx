@@ -32,6 +32,15 @@ const favoriteOption = (container: HTMLElement, name: string) => {
 };
 
 describe('SessionList', () => {
+  it('marks the favorite sessions with a star', () => {
+    const { container } = renderList([ionicTooling.id]);
+
+    const starred = Array.from(container.querySelectorAll('ion-item-sliding')).filter((item) =>
+      item.querySelector('ion-icon[aria-label="Favorite"]'),
+    );
+    expect(starred.map((item) => item.querySelector('h3')?.textContent)).toEqual(['Ionic Tooling']);
+  });
+
   it('favorites a session from its item', () => {
     const { container } = renderList([]);
 

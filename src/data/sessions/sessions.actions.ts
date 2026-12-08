@@ -42,6 +42,12 @@ export const updateFilteredTracks = (filteredTracks: string[]) =>
     filteredTracks,
   }) as const;
 
+export const setFavoritesOnly = (favoritesOnly: boolean) =>
+  ({
+    type: 'set-favorites-only',
+    favoritesOnly,
+  }) as const;
+
 export const setSearchText = (searchText?: string) =>
   ({
     type: 'set-search-text',
@@ -60,5 +66,6 @@ export type SessionsActions =
   | ActionType<typeof addFavorite>
   | ActionType<typeof removeFavorite>
   | ActionType<typeof updateFilteredTracks>
+  | ActionType<typeof setFavoritesOnly>
   | ActionType<typeof setSearchText>
   | ActionType<typeof setMenuEnabled>;
