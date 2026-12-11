@@ -1,4 +1,4 @@
-import type { ActionSheetButton } from '@ionic/core';
+import type { ActionSheetButton } from '@ionic/react';
 import { fireEvent, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
