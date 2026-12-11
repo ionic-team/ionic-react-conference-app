@@ -1,4 +1,3 @@
-import { getMode } from '@ionic/core';
 import {
   IonHeader,
   IonToolbar,
@@ -12,6 +11,7 @@ import {
   IonCheckbox,
   IonFooter,
   IonIcon,
+  getMode,
 } from '@ionic/react';
 import {
   logoReact,
