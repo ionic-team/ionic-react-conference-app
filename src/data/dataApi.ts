@@ -5,7 +5,7 @@ import type { Schedule } from '../models/Schedule';
 import type { Speaker } from '../models/Speaker';
 
 import type { ConfState } from './sessions/conf.state';
-import type { Appearance } from './user/user.state';
+import type { Appearance, SettingsState, TimeFormat } from './settings/settings.state';
 
 const dataUrl = '/assets/data/data.json';
 const locationsUrl = '/assets/data/locations.json';
@@ -15,6 +15,9 @@ const HAS_SEEN_TUTORIAL = 'hasSeenTutorial';
 const USERNAME = 'username';
 const APPEARANCE = 'appearance';
 const APPEARANCES: Appearance[] = ['system', 'light', 'dark'];
+const CONFERENCE_TIME_ZONE = 'conference_time_zone';
+const TIME_FORMAT = 'time_format';
+const TIME_FORMATS: TimeFormat[] = ['system', '12h', '24h'];
 
 export const getConfData = async (): Promise<
   Pick<ConfState, 'schedule' | 'timeZone' | 'sessions' | 'locations' | 'speakers' | 'allTracks' | 'filteredTracks'>
@@ -75,13 +78,33 @@ export const setHasSeenTutorialData = async (hasSeenTutorial: boolean): Promise<
   });
 };
 
-export const getAppearanceData = async (): Promise<Appearance> => {
-  const { value } = await Storage.get({ key: APPEARANCE });
-  return APPEARANCES.find((appearance) => appearance === value) ?? 'system';
+// The saved settings, or the defaults for the ones that are not saved: the System appearance, the conference time zone
+// and the System time format.
+export const getSettingsData = async (): Promise<
+  Pick<SettingsState, 'appearance' | 'conferenceTimeZone' | 'timeFormat'>
+> => {
+  const [appearance, conferenceTimeZone, timeFormat] = await Promise.all([
+    Storage.get({ key: APPEARANCE }),
+    Storage.get({ key: CONFERENCE_TIME_ZONE }),
+    Storage.get({ key: TIME_FORMAT }),
+  ]);
+  return {
+    appearance: APPEARANCES.find((choice) => choice === appearance.value) ?? 'system',
+    conferenceTimeZone: conferenceTimeZone.value !== 'false',
+    timeFormat: TIME_FORMATS.find((choice) => choice === timeFormat.value) ?? 'system',
+  };
 };
 
 export const setAppearanceData = async (appearance: Appearance): Promise<void> => {
   await Storage.set({ key: APPEARANCE, value: appearance });
+};
+
+export const setTimeFormatData = async (timeFormat: TimeFormat): Promise<void> => {
+  await Storage.set({ key: TIME_FORMAT, value: timeFormat });
+};
+
+export const setConferenceTimeZoneData = async (conferenceTimeZone: boolean): Promise<void> => {
+  await Storage.set({ key: CONFERENCE_TIME_ZONE, value: String(conferenceTimeZone) });
 };
 
 export const setUsernameData = async (username?: string): Promise<void> => {

@@ -8,11 +8,9 @@ import {
   IonButton,
   IonIcon,
   IonDatetime,
-  IonSelectOption,
   IonList,
   IonItem,
   IonLabel,
-  IonSelect,
   IonPopover,
   IonText,
 } from '@ionic/react';
@@ -33,17 +31,12 @@ interface StateProps {
 const About: React.FC<StateProps> = ({ days }) => {
   const [showPopover, setShowPopover] = useState(false);
   const [popoverEvent, setPopoverEvent] = useState<MouseEvent>();
-  const [location, setLocation] = useState<'madison' | 'austin' | 'chicago' | 'seattle'>('madison');
   // The conference days (YYYY-MM-DD), from the schedule.
   const conferenceDays = days.map((day) => day.date);
   const conferenceDates = conferenceDays.length
     ? formatDayRange(conferenceDays[0], conferenceDays[conferenceDays.length - 1])
     : '';
   const conferenceYear = conferenceDays[0]?.slice(0, 4) ?? '';
-
-  const selectOptions = {
-    header: 'Select a Location',
-  };
 
   const presentPopover = (e: React.MouseEvent) => {
     setPopoverEvent(e.nativeEvent);
@@ -66,13 +59,7 @@ const About: React.FC<StateProps> = ({ days }) => {
           </IonToolbar>
         </IonHeader>
 
-        <div className="about-header">
-          {/* Instead of loading an image each time the select changes, use opacity to transition them */}
-          <div className="about-image madison" style={{ opacity: location === 'madison' ? '1' : undefined }}></div>
-          <div className="about-image austin" style={{ opacity: location === 'austin' ? '1' : undefined }}></div>
-          <div className="about-image chicago" style={{ opacity: location === 'chicago' ? '1' : undefined }}></div>
-          <div className="about-image seattle" style={{ opacity: location === 'seattle' ? '1' : undefined }}></div>
-        </div>
+        <div className="about-header"></div>
         <div className="about-info">
           <h3 className="ion-padding-top ion-padding-start">About</h3>
 
@@ -87,18 +74,9 @@ const About: React.FC<StateProps> = ({ days }) => {
           <h3 className="ion-padding-top ion-padding-start">Details</h3>
 
           <IonList lines="none">
-            <IonItem>
-              <IonSelect
-                label="Location"
-                value={location}
-                interfaceOptions={selectOptions}
-                onIonChange={(e) => setLocation(e.detail.value as any)}
-              >
-                <IonSelectOption value="madison">Madison, WI</IonSelectOption>
-                <IonSelectOption value="austin">Austin, TX</IonSelectOption>
-                <IonSelectOption value="chicago">Chicago, IL</IonSelectOption>
-                <IonSelectOption value="seattle">Seattle, WA</IonSelectOption>
-              </IonSelect>
+            <IonItem routerLink="/tabs/map" routerDirection="none">
+              <IonLabel>Location</IonLabel>
+              <IonText slot="end">Madison, WI</IonText>
             </IonItem>
             <IonItem button={true} id="open-date-input">
               <IonLabel>Dates</IonLabel>
