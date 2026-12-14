@@ -6,28 +6,28 @@ import type { Speaker } from '../models/Speaker';
 
 import type { AppState } from './state';
 
-const getSchedule = (state: AppState) => {
-  return state.data.schedule;
-};
+export const getScheduleDays = (state: AppState): Schedule[] => state.data.schedule;
+const getSelectedDate = (state: AppState) => state.data.selectedDate;
 export const getSpeakers = (state: AppState): Speaker[] => state.data.speakers;
 const getSessions = (state: AppState) => state.data.sessions;
 const getFilteredTracks = (state: AppState) => state.data.filteredTracks;
 const getFavoriteIds = (state: AppState) => state.data.favorites;
 const getSearchText = (state: AppState) => state.data.searchText;
 
-export const getFilteredSchedule = createSelector(getSchedule, getFilteredTracks, (schedule, filteredTracks) => {
+const noSchedule: Schedule = { date: '', groups: [] };
+
+// The day the schedule shows, which is the first day until another is selected.
+export const getSelectedDay = createSelector(
+  getScheduleDays,
+  getSelectedDate,
+  (days, selectedDate): Schedule => days.find((day) => day.date === selectedDate) ?? days[0] ?? noSchedule,
+);
+
+export const getFilteredSchedule = createSelector(getSelectedDay, getFilteredTracks, (schedule, filteredTracks) => {
   const groups: ScheduleGroup[] = [];
 
-  // Converts a 12-hour time such as "9:05 am" to minutes since midnight, for sorting by time.
-  const toMinutes = (timeStr: string) => {
-    const [time, period] = timeStr.toLowerCase().split(' ');
-    const [hours, minutes = 0] = time.split(':').map(Number);
-    const hours24 = (hours % 12) + (period === 'pm' ? 12 : 0);
-    return hours24 * 60 + minutes;
-  };
-
   // Sort the groups by time
-  const sortedGroups = [...schedule.groups].sort((a, b) => toMinutes(a.time) - toMinutes(b.time));
+  const sortedGroups = [...schedule.groups].sort((a, b) => Date.parse(a.time) - Date.parse(b.time));
 
   sortedGroups.forEach((group: ScheduleGroup) => {
     // A session is listed once, even when more than one of its tracks is selected.
@@ -35,7 +35,7 @@ export const getFilteredSchedule = createSelector(getSchedule, getFilteredTracks
 
     if (sessions.length) {
       // Sort sessions within each group by start time
-      const sortedSessions = sessions.sort((a, b) => toMinutes(a.timeStart) - toMinutes(b.timeStart));
+      const sortedSessions = sessions.sort((a, b) => Date.parse(a.timeStart) - Date.parse(b.timeStart));
 
       const groupToAdd: ScheduleGroup = {
         time: group.time,

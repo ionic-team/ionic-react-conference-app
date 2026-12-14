@@ -29,7 +29,7 @@ const About: React.FC<AboutProps> = () => {
   const [showPopover, setShowPopover] = useState(false);
   const [popoverEvent, setPopoverEvent] = useState<MouseEvent>();
   const [location, setLocation] = useState<'madison' | 'austin' | 'chicago' | 'seattle'>('madison');
-  const [conferenceDate, setConferenceDate] = useState('2047-05-17T00:00:00-05:00');
+  const [conferenceDate, setConferenceDate] = useState('2047-05-15T00:00:00-05:00');
 
   const selectOptions = {
     header: 'Select a Location',
@@ -71,7 +71,7 @@ const About: React.FC<AboutProps> = () => {
           <h3 className="ion-padding-top ion-padding-start">About</h3>
 
           <p className="ion-padding-start ion-padding-end">
-            The Ionic Conference is a one-day event happening on {displayDate(conferenceDate, 'MMM dd, yyyy')},
+            The Ionic Conference is a three-day event starting on {displayDate(conferenceDate, 'MMM dd, yyyy')},
             featuring talks from the Ionic team. The conference focuses on building applications with Ionic Framework,
             including topics such as app migration to the latest version, React best practices, Webpack, Sass, and other
             technologies commonly used in the Ionic ecosystem. Tickets are completely sold out, and we're expecting over

@@ -59,15 +59,15 @@ test.describe('Navigation', () => {
     await navigateFromMenu(page, 'About');
 
     await expect(page).toHaveURL(/\/tabs\/about$/);
-    await expect(visiblePage(page, 'about-page')).toContainText('The Ionic Conference is a one-day event');
+    await expect(visiblePage(page, 'about-page')).toContainText('The Ionic Conference is a three-day event');
   });
 
   test('the About page shows the conference date and location', async ({ page }) => {
     await page.getByRole('tab', { name: 'About' }).click();
 
     const about = visiblePage(page, 'about-page');
-    await expect(about).toContainText('a one-day event happening on May 17, 2047');
-    await expect(about.locator('ion-item').filter({ hasText: 'Date' })).toContainText('May 17, 2047');
+    await expect(about).toContainText('a three-day event starting on May 15, 2047');
+    await expect(about.locator('ion-item').filter({ hasText: 'Date' })).toContainText('May 15, 2047');
     await expect(about.getByRole('button', { name: 'Location, Madison, WI' })).toBeVisible();
     await expect(about).toContainText('ica2047');
   });
@@ -99,7 +99,7 @@ test.describe('Navigation', () => {
     await datetime.getByRole('button', { name: /May 20$/ }).click();
 
     await expect(date).toContainText('May 20, 2047');
-    await expect(about).toContainText('a one-day event happening on May 20, 2047');
+    await expect(about).toContainText('a three-day event starting on May 20, 2047');
   });
 
   test('the map page shows a marker for each location', async ({ page }) => {

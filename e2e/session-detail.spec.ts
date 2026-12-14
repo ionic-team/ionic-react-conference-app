@@ -3,6 +3,8 @@ import { expect, test } from '@playwright/test';
 
 import {
   backButton,
+  dayButton,
+  daySelected,
   favoriteButton,
   openSchedule,
   removeFavoriteButton,
@@ -53,9 +55,34 @@ test.describe('Session detail', () => {
     await expect(page).toHaveURL(/\/tabs\/schedule\/3$/);
     await expect(detail(page).getByRole('heading', { level: 1 })).toHaveText('Ionic Tooling');
     await expect(detail(page).locator('.session-track-tooling')).toHaveText('Tooling');
-    await expect(detail(page)).toContainText('9:45 am – 10:00 am');
-    await expect(detail(page)).toContainText('Executive Ballroom');
+    await expect(detail(page).locator('ion-text')).toHaveText(
+      /^\s*Wednesday, May 15\s*9:45 am – 10:00 am\s*Executive Ballroom\s*$/,
+    );
     await expect(detail(page)).toContainText('we created Ionic');
+  });
+
+  test('shows the day of a session on a later day', async ({ page }) => {
+    await dayButton(page, 'Thursday, May 16').click();
+    await sessionLink(page, 'Keynote: The Future of Ionic').click();
+
+    await expect(page).toHaveURL(/\/tabs\/schedule\/22$/);
+    await expect(detail(page).getByRole('heading', { level: 1 })).toHaveText('Keynote: The Future of Ionic');
+    await expect(detail(page)).toContainText('Thursday, May 16');
+    await expect(detail(page)).toContainText('9:00 am – 9:45 am');
+    await expect(detail(page)).toContainText('Grand Ballroom A');
+
+    // Going back keeps the selected day.
+    await backButton(page, 'session-detail-page').click();
+    await expect(daySelected(page, 'Thursday, May 16')).toHaveAttribute('aria-selected', 'true');
+    await expect(sessionLink(page, 'Keynote: The Future of Ionic')).toBeVisible();
+  });
+
+  test('opens a session on a later day from a direct link', async ({ page }) => {
+    await page.goto('/tabs/schedule/43');
+
+    await expect(detail(page).getByRole('heading', { level: 1 })).toHaveText('Performance Tips');
+    await expect(detail(page)).toContainText('Friday, May 17');
+    await expect(detail(page)).toContainText('10:15 am – 10:45 am');
   });
 
   test('opens a session from a direct link', async ({ page }) => {
@@ -63,6 +90,7 @@ test.describe('Session detail', () => {
 
     await expect(detail(page).getByRole('heading', { level: 1 })).toHaveText('The Evolution of Ionicons');
     await expect(detail(page).locator('.session-track-design')).toHaveText('Design');
+    await expect(detail(page)).toContainText('Wednesday, May 15');
     await expect(detail(page)).toContainText('10:15 am – 10:30 am');
     await expect(detail(page)).toContainText('Hall 2');
 

@@ -1,30 +1,63 @@
 import { describe, expect, it } from 'vitest';
 
-import type { ScheduleGroup } from '../models/Schedule';
+import type { Schedule, ScheduleGroup } from '../models/Schedule';
 import {
   breakfast,
   gettingStarted,
   ionicTooling,
+  keynote,
   lunch,
   makeSession,
   makeState,
   rachel,
   reactSession,
   ted,
+  wed,
 } from '../testing/fixtures';
+import { formatTime } from '../util/scheduleTime';
 
 import {
   getFilteredSchedule,
   getGroupedFavorites,
   getSearchedSchedule,
+  getSelectedDay,
   getSession,
   getSpeaker,
   getSpeakerSessions,
   mapCenter,
 } from './selectors';
+import { setSelectedDate } from './sessions/sessions.actions';
+import { reducers } from './state';
 
-const summarize = (schedule: { groups: { time: string; sessions: { name: string }[] }[] }) =>
-  schedule.groups.map((group) => [group.time, group.sessions.map((session) => session.name)]);
+const summarize = (schedule: Schedule) =>
+  schedule.groups.map((group) => [
+    formatTime(group.time, 'America/Chicago'),
+    group.sessions.map((session) => session.name),
+  ]);
+
+// The first conference day with the given groups.
+const oneDay = (groups: ScheduleGroup[]): Schedule[] => [{ date: '2047-05-15', groups }];
+
+describe('getSelectedDay', () => {
+  it('is the first day until another is selected', () => {
+    expect(getSelectedDay(makeState()).date).toBe('2047-05-15');
+  });
+
+  it('is the selected day', () => {
+    const state = reducers(makeState(), setSelectedDate('2047-05-16'));
+
+    expect(getSelectedDay(state).date).toBe('2047-05-16');
+    expect(summarize(getFilteredSchedule(state))).toEqual([['9:00 am', ['Keynote: The Future of Ionic']]]);
+  });
+
+  it('falls back to the first day when the selected day is not in the schedule', () => {
+    expect(getSelectedDay(makeState({ data: { selectedDate: '2047-06-01' } })).date).toBe('2047-05-15');
+  });
+
+  it('is an empty day before the schedule has loaded', () => {
+    expect(getSelectedDay(makeState({ data: { schedule: [] } }))).toEqual({ date: '', groups: [] });
+  });
+});
 
 describe('getFilteredSchedule', () => {
   it('sorts the groups and their sessions by time', () => {
@@ -37,51 +70,49 @@ describe('getFilteredSchedule', () => {
   });
 
   it('keeps the schedule date', () => {
-    expect(getFilteredSchedule(makeState()).date).toBe('2047-05-17');
+    expect(getFilteredSchedule(makeState()).date).toBe('2047-05-15');
   });
 
   it('sorts 12 am before morning sessions and 12 pm after them', () => {
-    const midnight = makeSession({ id: 10, name: 'Midnight', timeStart: '12:00 am' });
+    const midnight = makeSession({ id: 10, name: 'Midnight', timeStart: wed('00:00') });
     const state = makeState({
       data: {
-        schedule: {
-          date: '2047-05-17',
-          groups: [
-            { time: '12:30 pm', sessions: [lunch] },
-            { time: '11:00 am', sessions: [breakfast] },
-            { time: '12:00 am', sessions: [midnight] },
-          ],
-        },
+        schedule: oneDay([
+          { time: wed('12:30'), sessions: [lunch] },
+          { time: wed('11:00'), sessions: [breakfast] },
+          { time: wed('00:00'), sessions: [midnight] },
+        ]),
       },
     });
 
-    expect(getFilteredSchedule(state).groups.map((group) => group.time)).toEqual(['12:00 am', '11:00 am', '12:30 pm']);
+    expect(getFilteredSchedule(state).groups.map((group) => group.time)).toEqual([
+      wed('00:00'),
+      wed('11:00'),
+      wed('12:30'),
+    ]);
   });
 
-  it('sorts by the minutes as numbers, so 9:05 comes before 9:30 and 10:00', () => {
-    const at = (id: number, timeStart: string) => makeSession({ id, name: timeStart, timeStart });
+  it('sorts by the date-time, so 9:05 comes before 9:30 and 10:00', () => {
+    const at = (id: number, time: string) => makeSession({ id, name: time, timeStart: wed(time) });
     const state = makeState({
       data: {
-        schedule: {
-          date: '2047-05-17',
-          groups: [
-            { time: '10:00 am', sessions: [at(10, '10:00 am')] },
-            { time: '9:05 am', sessions: [at(11, '9:30 am'), at(12, '9:05 am')] },
-          ],
-        },
+        schedule: oneDay([
+          { time: wed('10:00'), sessions: [at(10, '10:00')] },
+          { time: wed('09:05'), sessions: [at(11, '09:30'), at(12, '09:05')] },
+        ]),
       },
     });
 
     expect(summarize(getFilteredSchedule(state))).toEqual([
-      ['9:05 am', ['9:05 am', '9:30 am']],
-      ['10:00 am', ['10:00 am']],
+      ['9:05 am', ['09:05', '09:30']],
+      ['10:00 am', ['10:00']],
     ]);
   });
 
   it('lists a session once when more than one of its tracks is selected', () => {
     const workshop = makeSession({ id: 10, name: 'Ionic React Workshop', tracks: ['Ionic', 'React'] });
     const state = makeState({
-      data: { schedule: { date: '2047-05-17', groups: [{ time: '9:00 am', sessions: [workshop] }] } },
+      data: { schedule: oneDay([{ time: wed('09:00'), sessions: [workshop] }]) },
     });
 
     expect(summarize(getFilteredSchedule(state))).toEqual([['9:00 am', ['Ionic React Workshop']]]);
@@ -108,11 +139,11 @@ describe('getFilteredSchedule', () => {
     const state = makeState();
     getFilteredSchedule(state);
 
-    expect(state.data.schedule.groups.map((group: ScheduleGroup) => group.time)).toEqual([
-      '1:00 pm',
-      '8:00 am',
-      '12:00 pm',
-      '9:00 am',
+    expect(state.data.schedule[0].groups.map((group: ScheduleGroup) => group.time)).toEqual([
+      wed('13:00'),
+      wed('08:00'),
+      wed('12:00'),
+      wed('09:00'),
     ]);
   });
 });
@@ -176,6 +207,10 @@ describe('getSession', () => {
     expect(getSession(makeState(), { id: ionicTooling.id })).toBe(ionicTooling);
   });
 
+  it('finds a session on any day', () => {
+    expect(getSession(makeState(), { id: keynote.id })).toBe(keynote);
+  });
+
   it('returns undefined for an unknown id', () => {
     expect(getSession(makeState(), { id: 'missing' })).toBeUndefined();
   });
@@ -192,7 +227,7 @@ describe('getSpeakerSessions', () => {
   it('maps each speaker name to the sessions they speak at', () => {
     expect(getSpeakerSessions(makeState())).toEqual({
       [rachel.name]: [ionicTooling, reactSession],
-      [ted.name]: [gettingStarted, reactSession],
+      [ted.name]: [gettingStarted, reactSession, keynote],
     });
   });
 

@@ -54,6 +54,12 @@ export const setSearchText = (searchText?: string) =>
     searchText,
   }) as const;
 
+export const setSelectedDate = (selectedDate: string) =>
+  ({
+    type: 'set-selected-date',
+    selectedDate,
+  }) as const;
+
 export const setMenuEnabled = (menuEnabled: boolean) =>
   ({
     type: 'set-menu-enabled',
@@ -68,4 +74,5 @@ export type SessionsActions =
   | ActionType<typeof updateFilteredTracks>
   | ActionType<typeof setFavoritesOnly>
   | ActionType<typeof setSearchText>
+  | ActionType<typeof setSelectedDate>
   | ActionType<typeof setMenuEnabled>;

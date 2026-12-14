@@ -1,7 +1,7 @@
 import { Preferences as Storage } from '@capacitor/preferences';
 
 import type { Location } from '../models/Location';
-import type { Schedule, Session } from '../models/Schedule';
+import type { Schedule } from '../models/Schedule';
 import type { Speaker } from '../models/Speaker';
 
 import type { ConfState } from './sessions/conf.state';
@@ -17,12 +17,13 @@ const APPEARANCE = 'appearance';
 const APPEARANCES: Appearance[] = ['system', 'light', 'dark'];
 
 export const getConfData = async (): Promise<
-  Pick<ConfState, 'schedule' | 'sessions' | 'locations' | 'speakers' | 'allTracks' | 'filteredTracks'>
+  Pick<ConfState, 'schedule' | 'timeZone' | 'sessions' | 'locations' | 'speakers' | 'allTracks' | 'filteredTracks'>
 > => {
   const response = await Promise.all([fetch(dataUrl), fetch(locationsUrl)]);
   const responseData = await response[0].json();
-  const schedule = responseData.schedule[0] as Schedule;
-  const sessions = parseSessions(schedule);
+  const schedule = responseData.schedule as Schedule[];
+  const timeZone = responseData.timeZone as string;
+  const sessions = schedule.flatMap((day) => day.groups.flatMap((group) => group.sessions));
   const speakers = responseData.speakers as Speaker[];
   const locations = (await response[1].json()) as Location[];
   const allTracks = sessions
@@ -32,6 +33,7 @@ export const getConfData = async (): Promise<
 
   const data = {
     schedule,
+    timeZone,
     sessions,
     locations,
     speakers,
@@ -89,11 +91,3 @@ export const setUsernameData = async (username?: string): Promise<void> => {
     await Storage.set({ key: USERNAME, value: username });
   }
 };
-
-function parseSessions(schedule: Schedule) {
-  const sessions: Session[] = [];
-  schedule.groups.forEach((g) => {
-    g.sessions.forEach((s) => sessions.push(s));
-  });
-  return sessions;
-}

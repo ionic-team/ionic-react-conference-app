@@ -29,6 +29,9 @@ test.describe('Speakers', () => {
     await expect(burt).toContainText('Software Engineer');
     await expect(burt.getByRole('link', { name: 'The Ionic Package' })).toBeVisible();
     await expect(burt.getByRole('link', { name: 'Push Notifications in Ionic' })).toBeVisible();
+    // Sessions on the later days are listed too.
+    await expect(burt.getByRole('link', { name: 'Capacitor Plugins' })).toBeVisible();
+    await expect(burt.getByRole('link', { name: 'Performance Tips' })).toBeVisible();
   });
 
   test('opens the speaker detail', async ({ page }) => {
@@ -48,11 +51,22 @@ test.describe('Speakers', () => {
     await expect(page).toHaveURL(/\/tabs\/speakers\/sessions\/15$/);
     const detail = visiblePage(page, 'session-detail-page');
     await expect(detail.getByRole('heading', { level: 1 })).toHaveText('The Ionic Package');
+    await expect(detail).toContainText('Wednesday, May 15');
     await expect(detail).toContainText('1:30 pm – 2:00 pm');
     await expect(detail).toContainText('Grand Ballroom B');
 
     await backButton(page, 'session-detail-page').click();
     await expect(page).toHaveURL(/\/tabs\/speakers$/);
+  });
+
+  test('opens a session on a later day from its speaker card', async ({ page }) => {
+    await speakerCard(page, 'Burt Bear').getByRole('link', { name: 'Capacitor Plugins' }).click();
+
+    await expect(page).toHaveURL(/\/tabs\/speakers\/sessions\/25$/);
+    const detail = visiblePage(page, 'session-detail-page');
+    await expect(detail.getByRole('heading', { level: 1 })).toHaveText('Capacitor Plugins');
+    await expect(detail).toContainText('Thursday, May 16');
+    await expect(detail).toContainText('10:15 am – 10:45 am');
   });
 
   test('the back button on the speaker detail returns to the speaker list', async ({ page }) => {
