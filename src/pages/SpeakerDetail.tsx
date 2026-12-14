@@ -1,4 +1,4 @@
-import type { ActionSheetButton } from '@ionic/core';
+import type { ActionSheetButton } from '@ionic/react';
 import {
   IonActionSheet,
   IonChip,
