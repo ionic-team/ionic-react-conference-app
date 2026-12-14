@@ -16,20 +16,30 @@ import {
   IonPopover,
   IonText,
 } from '@ionic/react';
-import { format, parseISO } from 'date-fns';
 import { ellipsisHorizontal, ellipsisVertical } from 'ionicons/icons';
 import React, { useState } from 'react';
 
 import AboutPopover from '../components/AboutPopover';
+import { connect } from '../data/connect';
+import * as selectors from '../data/selectors';
+import type { Schedule } from '../models/Schedule';
+import { formatDayRange } from '../util/scheduleTime';
 import './About.scss';
 
-interface AboutProps {}
+interface StateProps {
+  days: Schedule[];
+}
 
-const About: React.FC<AboutProps> = () => {
+const About: React.FC<StateProps> = ({ days }) => {
   const [showPopover, setShowPopover] = useState(false);
   const [popoverEvent, setPopoverEvent] = useState<MouseEvent>();
   const [location, setLocation] = useState<'madison' | 'austin' | 'chicago' | 'seattle'>('madison');
-  const [conferenceDate, setConferenceDate] = useState('2047-05-15T00:00:00-05:00');
+  // The conference days (YYYY-MM-DD), from the schedule.
+  const conferenceDays = days.map((day) => day.date);
+  const conferenceDates = conferenceDays.length
+    ? formatDayRange(conferenceDays[0], conferenceDays[conferenceDays.length - 1])
+    : '';
+  const conferenceYear = conferenceDays[0]?.slice(0, 4) ?? '';
 
   const selectOptions = {
     header: 'Select a Location',
@@ -39,10 +49,6 @@ const About: React.FC<AboutProps> = () => {
     setPopoverEvent(e.nativeEvent);
     setShowPopover(true);
   };
-
-  function displayDate(date: string, dateFormat: string) {
-    return format(parseISO(date), dateFormat);
-  }
 
   return (
     <IonPage id="about-page">
@@ -71,11 +77,11 @@ const About: React.FC<AboutProps> = () => {
           <h3 className="ion-padding-top ion-padding-start">About</h3>
 
           <p className="ion-padding-start ion-padding-end">
-            The Ionic Conference is a three-day event starting on {displayDate(conferenceDate, 'MMM dd, yyyy')},
-            featuring talks from the Ionic team. The conference focuses on building applications with Ionic Framework,
-            including topics such as app migration to the latest version, React best practices, Webpack, Sass, and other
-            technologies commonly used in the Ionic ecosystem. Tickets are completely sold out, and we're expecting over
-            1,000 developers — making this the largest Ionic conference to date!
+            The Ionic Conference is a three-day event taking place {conferenceDates}, featuring talks from the Ionic
+            team. The conference focuses on building applications with Ionic Framework, including topics such as app
+            migration to the latest version, React best practices, Webpack, Sass, and other technologies commonly used
+            in the Ionic ecosystem. Tickets are completely sold out, and we're expecting over 1,000 developers — making
+            this the largest Ionic conference to date!
           </p>
 
           <h3 className="ion-padding-top ion-padding-start">Details</h3>
@@ -95,8 +101,8 @@ const About: React.FC<AboutProps> = () => {
               </IonSelect>
             </IonItem>
             <IonItem button={true} id="open-date-input">
-              <IonLabel>Date</IonLabel>
-              <IonText slot="end">{displayDate(conferenceDate, 'MMM dd, yyyy')}</IonText>
+              <IonLabel>Dates</IonLabel>
+              <IonText slot="end">{conferenceDates}</IonText>
               <IonPopover
                 id="date-input-popover"
                 trigger="open-date-input"
@@ -104,12 +110,8 @@ const About: React.FC<AboutProps> = () => {
                 side="top"
                 alignment="end"
               >
-                <IonDatetime
-                  max="2056"
-                  value={conferenceDate}
-                  onIonChange={(e) => setConferenceDate(e.detail.value! as string)}
-                  presentation="date"
-                ></IonDatetime>
+                {/* Shows the conference days in a calendar; they come from the schedule, so they cannot be changed here. */}
+                <IonDatetime presentation="date" multiple={true} readonly={true} value={conferenceDays}></IonDatetime>
               </IonPopover>
             </IonItem>
           </IonList>
@@ -119,7 +121,7 @@ const About: React.FC<AboutProps> = () => {
           <IonList lines="none">
             <IonItem>
               <IonLabel>Wifi network</IonLabel>
-              <IonLabel className="ion-text-end">ica{displayDate(conferenceDate, 'y')}</IonLabel>
+              <IonLabel className="ion-text-end">ica{conferenceYear}</IonLabel>
             </IonItem>
             <IonItem>
               <IonLabel>Password</IonLabel>
@@ -136,4 +138,9 @@ const About: React.FC<AboutProps> = () => {
   );
 };
 
-export default React.memo(About);
+export default connect<{}, StateProps, {}>({
+  mapStateToProps: (state) => ({
+    days: selectors.getScheduleDays(state),
+  }),
+  component: React.memo(About),
+});
