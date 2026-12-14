@@ -12,6 +12,7 @@ import {
   IonCheckbox,
   IonFooter,
   IonIcon,
+  IonToggle,
 } from '@ionic/react';
 import {
   logoReact,
@@ -24,13 +25,14 @@ import {
   colorPalette,
   construct,
   compass,
+  star,
 } from 'ionicons/icons';
 import React, { useState } from 'react';
 
 import './SessionListFilter.css';
 
 import { connect } from '../data/connect';
-import { updateFilteredTracks } from '../data/sessions/sessions.actions';
+import { setFavoritesOnly, updateFilteredTracks } from '../data/sessions/sessions.actions';
 
 interface OwnProps {
   onDismissModal: () => void;
@@ -39,10 +41,12 @@ interface OwnProps {
 interface StateProps {
   allTracks: string[];
   filteredTracks: string[];
+  favoritesOnly: boolean;
 }
 
 interface DispatchProps {
   updateFilteredTracks: typeof updateFilteredTracks;
+  setFavoritesOnly: typeof setFavoritesOnly;
 }
 
 type SessionListFilterProps = OwnProps & StateProps & DispatchProps;
@@ -50,12 +54,15 @@ type SessionListFilterProps = OwnProps & StateProps & DispatchProps;
 const SessionListFilter: React.FC<SessionListFilterProps> = ({
   allTracks,
   filteredTracks,
+  favoritesOnly,
   onDismissModal,
   updateFilteredTracks,
+  setFavoritesOnly,
 }) => {
   const ios = getMode() === 'ios';
-  // The track changes stay here until Done, so Cancel, swiping the iOS card down, or tapping the backdrop discards them.
+  // The changes stay here until Done, so Cancel, swiping the iOS card down, or tapping the backdrop discards them.
   const [draftTracks, setDraftTracks] = useState(filteredTracks);
+  const [draftFavoritesOnly, setDraftFavoritesOnly] = useState(favoritesOnly);
 
   const toggleTrackFilter = (track: string) => {
     setDraftTracks((tracks) => (tracks.includes(track) ? tracks.filter((x) => x !== track) : [...tracks, track]));
@@ -63,7 +70,13 @@ const SessionListFilter: React.FC<SessionListFilterProps> = ({
 
   const handleDone = () => {
     updateFilteredTracks(draftTracks);
+    setFavoritesOnly(draftFavoritesOnly);
     onDismissModal();
+  };
+
+  const handleReset = () => {
+    setDraftFavoritesOnly(false);
+    setDraftTracks([]);
   };
 
   const handleDeselectAll = () => {
@@ -93,7 +106,7 @@ const SessionListFilter: React.FC<SessionListFilterProps> = ({
         <IonToolbar>
           <IonButtons slot="start">
             {ios && <IonButton onClick={onDismissModal}>Cancel</IonButton>}
-            {!ios && <IonButton onClick={handleDeselectAll}>Reset</IonButton>}
+            {!ios && <IonButton onClick={handleReset}>Reset</IonButton>}
           </IonButtons>
 
           <IonTitle>Filter Sessions</IonTitle>
@@ -107,6 +120,15 @@ const SessionListFilter: React.FC<SessionListFilterProps> = ({
       </IonHeader>
 
       <IonContent className="session-list-filter">
+        <IonList lines={ios ? 'inset' : 'full'}>
+          <IonItem>
+            {ios && <IonIcon slot="start" icon={star} color="medium" aria-hidden="true" />}
+            <IonToggle checked={draftFavoritesOnly} onIonChange={(e) => setDraftFavoritesOnly(e.detail.checked)}>
+              Favorites only
+            </IonToggle>
+          </IonItem>
+        </IonList>
+
         <IonList lines={ios ? 'inset' : 'full'}>
           <IonListHeader>Tracks</IonListHeader>
 
@@ -144,9 +166,11 @@ export default connect<OwnProps, StateProps, DispatchProps>({
   mapStateToProps: (state) => ({
     allTracks: state.data.allTracks,
     filteredTracks: state.data.filteredTracks,
+    favoritesOnly: state.data.favoritesOnly,
   }),
   mapDispatchToProps: {
     updateFilteredTracks,
+    setFavoritesOnly,
   },
   component: SessionListFilter,
 });

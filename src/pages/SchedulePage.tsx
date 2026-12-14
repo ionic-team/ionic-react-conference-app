@@ -5,8 +5,6 @@ import {
   IonButtons,
   IonTitle,
   IonMenuButton,
-  IonSegment,
-  IonSegmentButton,
   IonButton,
   IonIcon,
   IonSearchbar,
@@ -15,9 +13,10 @@ import {
   IonToast,
   IonModal,
   IonHeader,
+  IonRippleEffect,
   getConfig,
 } from '@ionic/react';
-import { options, search } from 'ionicons/icons';
+import { caretDown, checkmark, options, search } from 'ionicons/icons';
 import React, { useState, useRef } from 'react';
 
 import SessionList from '../components/SessionList';
@@ -25,7 +24,7 @@ import SessionListFilter from '../components/SessionListFilter';
 import ShareSocialFab from '../components/ShareSocialFab';
 import { connect } from '../data/connect';
 import * as selectors from '../data/selectors';
-import { setSearchText } from '../data/sessions/sessions.actions';
+import { setFavoritesOnly, setSearchText } from '../data/sessions/sessions.actions';
 import type { Schedule } from '../models/Schedule';
 import './SchedulePage.scss';
 
@@ -34,17 +33,29 @@ interface OwnProps {}
 interface StateProps {
   schedule: Schedule;
   favoritesSchedule: Schedule;
+  favoritesOnly: boolean;
+  allTracks: string[];
+  filteredTracks: string[];
   mode: 'ios' | 'md';
 }
 
 interface DispatchProps {
   setSearchText: typeof setSearchText;
+  setFavoritesOnly: typeof setFavoritesOnly;
 }
 
 type SchedulePageProps = OwnProps & StateProps & DispatchProps;
 
-const SchedulePage: React.FC<SchedulePageProps> = ({ favoritesSchedule, schedule, setSearchText, mode }) => {
-  const [segment, setSegment] = useState<'all' | 'favorites'>('all');
+const SchedulePage: React.FC<SchedulePageProps> = ({
+  favoritesSchedule,
+  favoritesOnly,
+  allTracks,
+  filteredTracks,
+  schedule,
+  setSearchText,
+  setFavoritesOnly,
+  mode,
+}) => {
   const [showSearchbar, setShowSearchbar] = useState<boolean>(false);
   const [showFilterModal, setShowFilterModal] = useState(false);
   const ionRefresherRef = useRef<HTMLIonRefresherElement>(null);
@@ -53,6 +64,11 @@ const SchedulePage: React.FC<SchedulePageProps> = ({ favoritesSchedule, schedule
   const [pageElement, setPageElement] = useState<HTMLElement | null>(null);
 
   const ios = mode === 'ios';
+
+  const tracksFiltered = filteredTracks.length < allTracks.length;
+  const trackSummary =
+    filteredTracks.length === 1 ? filteredTracks[0] : `${filteredTracks.length} of ${allTracks.length} Tracks`;
+  const filterSummary = [favoritesOnly && 'Favorites', tracksFiltered && trackSummary].filter(Boolean).join(', ');
 
   const doRefresh = () => {
     setTimeout(() => {
@@ -70,13 +86,7 @@ const SchedulePage: React.FC<SchedulePageProps> = ({ favoritesSchedule, schedule
               <IonMenuButton />
             </IonButtons>
           )}
-          {ios && (
-            <IonSegment value={segment} onIonChange={(e) => setSegment(e.detail.value as any)}>
-              <IonSegmentButton value="all">All</IonSegmentButton>
-              <IonSegmentButton value="favorites">Favorites</IonSegmentButton>
-            </IonSegment>
-          )}
-          {!ios && !showSearchbar && <IonTitle>Schedule</IonTitle>}
+          {!showSearchbar && <IonTitle>Schedule</IonTitle>}
           {showSearchbar && (
             <IonSearchbar
               showCancelButton="always"
@@ -103,15 +113,6 @@ const SchedulePage: React.FC<SchedulePageProps> = ({ favoritesSchedule, schedule
             )}
           </IonButtons>
         </IonToolbar>
-
-        {!ios && (
-          <IonToolbar>
-            <IonSegment value={segment} onIonChange={(e) => setSegment(e.detail.value as any)}>
-              <IonSegmentButton value="all">All</IonSegmentButton>
-              <IonSegmentButton value="favorites">Favorites</IonSegmentButton>
-            </IonSegment>
-          </IonToolbar>
-        )}
       </IonHeader>
 
       <IonContent fullscreen={true}>
@@ -138,8 +139,37 @@ const SchedulePage: React.FC<SchedulePageProps> = ({ favoritesSchedule, schedule
           onDidDismiss={() => setShowCompleteToast(false)}
         />
 
-        <SessionList schedule={schedule} listType={segment} hide={segment === 'favorites'} />
-        <SessionList schedule={favoritesSchedule} listType={segment} hide={segment === 'all'} />
+        {ios && filterSummary && (
+          <button className="filtered-by" aria-haspopup="dialog" onClick={() => setShowFilterModal(true)}>
+            Filtered by: <span className="filtered-by-value">{filterSummary}</span>
+          </button>
+        )}
+        {!ios && (
+          <div className="filter-chips">
+            <button
+              className={`filter-chip ion-activatable${favoritesOnly ? ' filter-chip-selected' : ''}`}
+              aria-pressed={favoritesOnly}
+              onClick={() => setFavoritesOnly(!favoritesOnly)}
+            >
+              {favoritesOnly && <IonIcon icon={checkmark} aria-hidden="true" />}
+              Favorites
+              <IonRippleEffect />
+            </button>
+            <button
+              className={`filter-chip ion-activatable${tracksFiltered ? ' filter-chip-selected' : ''}`}
+              aria-haspopup="dialog"
+              onClick={() => setShowFilterModal(true)}
+            >
+              {tracksFiltered && <IonIcon icon={checkmark} aria-hidden="true" />}
+              {tracksFiltered ? trackSummary : 'Tracks'}
+              <IonIcon icon={caretDown} aria-hidden="true" />
+              <IonRippleEffect />
+            </button>
+          </div>
+        )}
+
+        <SessionList schedule={schedule} listType="all" hide={favoritesOnly} />
+        <SessionList schedule={favoritesSchedule} listType="favorites" hide={!favoritesOnly} />
       </IonContent>
 
       <IonModal
@@ -159,10 +189,14 @@ export default connect<OwnProps, StateProps, DispatchProps>({
   mapStateToProps: (state) => ({
     schedule: selectors.getSearchedSchedule(state),
     favoritesSchedule: selectors.getGroupedFavorites(state),
+    favoritesOnly: state.data.favoritesOnly,
+    allTracks: state.data.allTracks,
+    filteredTracks: state.data.filteredTracks,
     mode: getConfig()!.get('mode'),
   }),
   mapDispatchToProps: {
     setSearchText,
+    setFavoritesOnly,
   },
   component: React.memo(SchedulePage),
 });

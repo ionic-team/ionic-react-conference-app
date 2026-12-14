@@ -9,6 +9,7 @@ import {
   setData as setConfData,
   setLoading as setConfLoading,
   setMenuEnabled,
+  setFavoritesOnly,
   setSearchText,
   updateFilteredTracks,
 } from './sessions/sessions.actions';
@@ -59,6 +60,14 @@ describe('sessions reducer', () => {
 
     expect(state.data.filteredTracks).toEqual(['Food']);
     expect(state.data.searchText).toBe('ionic');
+  });
+
+  it('turns Favorites only on and off', () => {
+    let state = reducers(makeState(), setFavoritesOnly(true));
+    expect(state.data.favoritesOnly).toBe(true);
+
+    state = reducers(state, setFavoritesOnly(false));
+    expect(state.data.favoritesOnly).toBe(false);
   });
 
   it('merges loaded conference data and tracks loading', () => {

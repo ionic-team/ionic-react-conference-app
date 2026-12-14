@@ -17,14 +17,20 @@ beforeAll(() => {
 // Shows the included tracks from the app state.
 const FilteredTracks = () => <output>{useContext(AppContext).state.data.filteredTracks.join(',')}</output>;
 
-const renderFilter = () => {
+// Shows whether the app state only shows favorites.
+const FavoritesOnly = () => (
+  <span data-testid="favorites-only">{String(useContext(AppContext).state.data.favoritesOnly)}</span>
+);
+
+const renderFilter = (favoritesOnly = false) => {
   const onDismissModal = vi.fn();
   renderWithState(
     <>
       <SessionListFilter onDismissModal={onDismissModal} />
       <FilteredTracks />
+      <FavoritesOnly />
     </>,
-    { state: makeState() },
+    { state: makeState({ data: { favoritesOnly } }) },
   );
   return { onDismissModal };
 };
@@ -42,6 +48,24 @@ describe('SessionListFilter', () => {
     fireEvent.click(screen.getByText('Select All'));
     fireEvent.click(screen.getByText('Done'));
     expect(screen.getByRole('status')).toHaveTextContent('Food,Ionic,React,Tooling');
+  });
+
+  it('Done keeps Favorites only on when it was on', () => {
+    renderFilter(true);
+
+    fireEvent.click(screen.getByText('Done'));
+
+    expect(screen.getByTestId('favorites-only')).toHaveTextContent('true');
+  });
+
+  it('Reset deselects every track and turns off Favorites only once Done is tapped', () => {
+    renderFilter(true);
+
+    fireEvent.click(screen.getByText('Reset'));
+    fireEvent.click(screen.getByText('Done'));
+
+    expect(screen.getByRole('status')).toHaveTextContent(/^$/);
+    expect(screen.getByTestId('favorites-only')).toHaveTextContent('false');
   });
 });
 

@@ -24,6 +24,9 @@ export const sessionsReducer = (state: ConfState, action: SessionsActions): Conf
     case 'update-filtered-tracks': {
       return { ...state, filteredTracks: action.filteredTracks };
     }
+    case 'set-favorites-only': {
+      return { ...state, favoritesOnly: action.favoritesOnly };
+    }
     case 'set-search-text': {
       return { ...state, searchText: action.searchText };
     }

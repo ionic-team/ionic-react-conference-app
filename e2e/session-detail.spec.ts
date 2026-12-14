@@ -6,8 +6,8 @@ import {
   favoriteButton,
   openSchedule,
   removeFavoriteButton,
-  showSegment,
   sessionLink,
+  showFavoritesOnly,
   visiblePage,
 } from './helpers';
 
@@ -15,12 +15,12 @@ const detail = (page: Page) => visiblePage(page, 'session-detail-page');
 const schedule = (page: Page) => visiblePage(page, 'schedule-page');
 
 const toggleFavoriteFromDetail = async (page: Page, name: string, button: typeof favoriteButton) => {
-  await showSegment(page, 'All');
+  await showFavoritesOnly(page, false);
   await sessionLink(page, name).click();
   await expect(detail(page).getByRole('heading', { level: 1 })).toHaveText(name);
   await button(page).click();
   await backButton(page, 'session-detail-page').click();
-  await showSegment(page, 'Favorites');
+  await showFavoritesOnly(page, true);
 };
 
 // Drags a session's item to the left to reveal its options.
@@ -127,7 +127,6 @@ test.describe('Session detail', () => {
     await removeFavoriteButton(page).click();
     await backButton(page, 'session-detail-page').click();
 
-    await expect(schedule(page).getByRole('tab', { name: 'Favorites' })).toHaveAttribute('aria-selected', 'true');
     await expect(sessionLink(page, 'Ionic Tooling')).toBeHidden();
     await expect(schedule(page).getByText('No Sessions Found')).toBeVisible();
   });
@@ -149,14 +148,14 @@ test.describe('Session detail', () => {
 
     await expect(page.getByText('Ionic Tooling was successfully added as a favorite.')).toBeVisible();
 
-    await showSegment(page, 'Favorites');
+    await showFavoritesOnly(page, true);
     await expect(sessionLink(page, 'Ionic Tooling')).toBeVisible();
   });
 
   test('removing from Favorites with the sliding item unfavorites the session', async ({ page }) => {
     await swipeOpen(page, 'Ionic Tooling');
     await itemOption(page, 'Favorite').click();
-    await showSegment(page, 'Favorites');
+    await showFavoritesOnly(page, true);
 
     await swipeOpen(page, 'Ionic Tooling');
     await itemOption(page, 'Remove').click();
@@ -179,7 +178,7 @@ test.describe('Session detail', () => {
     await alert.getByRole('button', { name: 'Cancel' }).click();
     await expect(alert).toBeHidden();
 
-    await showSegment(page, 'Favorites');
+    await showFavoritesOnly(page, true);
     await expect(visibleSessions(page)).toHaveCount(1);
     await expect(sessionLink(page, 'Ionic Tooling')).toBeVisible();
   });
@@ -195,7 +194,7 @@ test.describe('Session detail', () => {
       .getByRole('button', { name: 'Remove' })
       .click();
 
-    await showSegment(page, 'Favorites');
+    await showFavoritesOnly(page, true);
     await expect(schedule(page).getByText('No Sessions Found')).toBeVisible();
   });
 });
