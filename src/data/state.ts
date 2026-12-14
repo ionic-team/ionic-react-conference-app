@@ -1,6 +1,7 @@
 import { combineReducers } from './combineReducers';
 import { locationsReducer } from './locations/locations.reducer';
 import { sessionsReducer } from './sessions/sessions.reducer';
+import { settingsReducer } from './settings/settings.reducer';
 import { userReducer } from './user/user.reducer';
 
 export const initialState: AppState = {
@@ -20,9 +21,18 @@ export const initialState: AppState = {
   },
   user: {
     hasSeenTutorial: false,
-    appearance: 'system',
     isLoggedin: false,
     loading: false,
+  },
+  settings: {
+    appearance: 'system',
+    conferenceTimeZone: true,
+    timeFormat: 'system',
+    picked: {
+      appearance: false,
+      conferenceTimeZone: false,
+      timeFormat: false,
+    },
   },
   locations: {
     locations: [],
@@ -32,6 +42,7 @@ export const initialState: AppState = {
 export const reducers = combineReducers({
   data: sessionsReducer,
   user: userReducer,
+  settings: settingsReducer,
   locations: locationsReducer,
 });
 

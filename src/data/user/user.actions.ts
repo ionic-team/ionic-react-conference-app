@@ -1,21 +1,14 @@
 import type { ActionType } from '../../util/types';
-import {
-  getAppearanceData,
-  getUserData,
-  setAppearanceData,
-  setIsLoggedInData,
-  setUsernameData,
-  setHasSeenTutorialData,
-} from '../dataApi';
+import { getUserData, setIsLoggedInData, setUsernameData, setHasSeenTutorialData } from '../dataApi';
 
-import type { Appearance, UserState } from './user.state';
+import type { UserState } from './user.state';
 
 export const loadUserData =
   () =>
   async (dispatch: React.Dispatch<any>): Promise<void> => {
     dispatch(setLoading(true));
-    const [data, appearance] = await Promise.all([getUserData(), getAppearanceData()]);
-    dispatch(setData({ ...data, appearance }));
+    const data = await getUserData();
+    dispatch(setData(data));
     dispatch(setLoading(false));
   };
 
@@ -65,22 +58,9 @@ export const setHasSeenTutorial =
     } as const;
   };
 
-export const setAppearance =
-  (appearance: Appearance) =>
-  async (
-    _dispatch: React.Dispatch<any>,
-  ): Promise<{ readonly type: 'set-appearance'; readonly appearance: Appearance }> => {
-    await setAppearanceData(appearance);
-    return {
-      type: 'set-appearance',
-      appearance,
-    } as const;
-  };
-
 export type UserActions =
   | ActionType<typeof setLoading>
   | ActionType<typeof setData>
   | ActionType<typeof setIsLoggedIn>
   | ActionType<typeof setUsername>
-  | ActionType<typeof setHasSeenTutorial>
-  | ActionType<typeof setAppearance>;
+  | ActionType<typeof setHasSeenTutorial>;
