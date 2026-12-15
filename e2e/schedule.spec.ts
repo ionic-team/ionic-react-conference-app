@@ -3,6 +3,9 @@ import { expect, test } from '@playwright/test';
 
 import {
   backButton,
+  dayButton,
+  dayButtons,
+  daySelected,
   favoriteButton,
   filterButton,
   isIos,
@@ -44,6 +47,56 @@ test.describe('Schedule', () => {
     await expect(sessionLink(page, 'Ionic Tooling')).toHaveAccessibleName(
       'Ionic Tooling 9:45 am — 10:00 am: Executive Ballroom',
     );
+  });
+
+  test('the day row selects the first day and shows a button for each day', async ({ page }) => {
+    await expect(dayButtons(page)).toHaveText(['Wed 15', 'Thu 16', 'Fri 17']);
+    await expect(daySelected(page, 'Wednesday, May 15')).toHaveAttribute('aria-selected', 'true');
+    await expect(daySelected(page, 'Thursday, May 16')).toHaveAttribute('aria-selected', 'false');
+  });
+
+  test('switching days shows the sessions of that day', async ({ page }) => {
+    await dayButton(page, 'Thursday, May 16').click();
+
+    await expect(daySelected(page, 'Thursday, May 16')).toHaveAttribute('aria-selected', 'true');
+    await expect(sessionLink(page, 'Keynote: The Future of Ionic')).toHaveAccessibleName(
+      'Keynote: The Future of Ionic 9:00 am — 9:45 am: Grand Ballroom A',
+    );
+    await expect(sessionLink(page, 'Ionic Tooling')).toBeHidden();
+    await expect(visibleSessions(page)).toHaveCount(17);
+    await expect(timeGroups(page)).toHaveCount(9);
+    await expect(timeGroups(page).last()).toContainText('5:00 pm');
+
+    await dayButton(page, 'Friday, May 17').click();
+    await expect(sessionLink(page, 'Closing Remarks')).toBeVisible();
+    await expect(visibleSessions(page)).toHaveCount(15);
+
+    await dayButton(page, 'Wednesday, May 15').click();
+    await expect(sessionLink(page, 'Ionic Tooling')).toBeVisible();
+    await expect(visibleSessions(page)).toHaveCount(20);
+  });
+
+  test('switching days scrolls back to the top', async ({ page }) => {
+    test.skip(await isIos(page), 'iOS shows the day row under the large title, which scrolls away with the sessions.');
+    type Content = HTMLElement & { getScrollElement(): Promise<HTMLElement>; scrollToBottom(): Promise<void> };
+    const content = schedule(page).locator('ion-content');
+    const scrollTop = () => content.evaluate(async (el) => (await (el as Content).getScrollElement()).scrollTop);
+    await content.evaluate((el) => (el as Content).scrollToBottom());
+    await expect.poll(scrollTop).toBeGreaterThan(0);
+
+    await dayButton(page, 'Thursday, May 16').click();
+
+    await expect(sessionLink(page, 'Keynote: The Future of Ionic')).toBeVisible();
+    await expect.poll(scrollTop).toBe(0);
+  });
+
+  test('search only looks in the selected day', async ({ page }) => {
+    await dayButton(page, 'Thursday, May 16').click();
+    await (await openSearch(page)).fill('react');
+
+    await expect(visibleSessions(page)).toHaveCount(2);
+    await expect(sessionLink(page, 'State Management in React')).toBeVisible();
+    await expect(sessionLink(page, 'Testing React Apps')).toBeVisible();
   });
 
   test('the icon-only buttons have accessible names', async ({ page }) => {

@@ -4,9 +4,11 @@ import { star } from 'ionicons/icons';
 import React, { useRef } from 'react';
 
 import type { Session } from '../models/Schedule';
+import { formatTime } from '../util/scheduleTime';
 
 interface SessionListItemProps {
   session: Session;
+  timeZone: string;
   listType: 'all' | 'favorites';
   onAddFavorite: (id: number) => void;
   onRemoveFavorite: (id: number) => void;
@@ -20,6 +22,7 @@ const SessionListItem: React.FC<SessionListItemProps> = ({
   onRemoveFavorite,
   onShowAlert,
   session,
+  timeZone,
   listType,
 }) => {
   const [presentToast] = useIonToast();
@@ -76,8 +79,8 @@ const SessionListItem: React.FC<SessionListItemProps> = ({
         <IonLabel>
           <h3>{session.name}</h3>
           <p>
-            {session.timeStart} &mdash;&nbsp;
-            {session.timeEnd}:&nbsp;
+            {formatTime(session.timeStart, timeZone)} &mdash;&nbsp;
+            {formatTime(session.timeEnd, timeZone)}:&nbsp;
             {session.location}
           </p>
         </IonLabel>

@@ -72,7 +72,7 @@ const App: React.FC = () => {
 
 interface StateProps {
   appearance: Appearance;
-  schedule: Schedule;
+  schedule: Schedule[];
 }
 
 interface DispatchProps {
@@ -105,7 +105,7 @@ const IonicApp: React.FC<IonicAppProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return schedule.groups.length === 0 ? (
+  return schedule.length === 0 ? (
     <div></div>
   ) : (
     <IonApp>
