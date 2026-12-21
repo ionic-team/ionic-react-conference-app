@@ -33,7 +33,7 @@ describe('Signin', () => {
 
     fireEvent.click(button(container, 'Sign up'));
 
-    expect(push).toHaveBeenCalledWith('/signup');
+    expect(push).toHaveBeenCalledWith('/signup', 'root');
   });
 
   it('does not sign in when the form is empty', () => {
@@ -59,7 +59,7 @@ describe('Signup', () => {
 
     fireEvent.click(button(container, 'Sign in'));
 
-    expect(push).toHaveBeenCalledWith('/signin');
+    expect(push).toHaveBeenCalledWith('/signin', 'root');
   });
 
   it('does not sign up when the form is empty', () => {

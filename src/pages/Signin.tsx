@@ -53,12 +53,12 @@ const Signin: React.FC<SigninProps> = ({ setIsLoggedIn, setUsername: setUsername
     if (signin.username && signin.password) {
       await setIsLoggedIn(true);
       await setUsernameAction(signin.username);
-      router.push('/tabs/schedule');
+      router.push('/tabs/schedule', 'root');
     }
   };
 
   const onSignup = () => {
-    router.push('/signup');
+    router.push('/signup', 'root');
   };
 
   const field = (name: 'username' | 'password') => ({

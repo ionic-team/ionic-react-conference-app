@@ -153,7 +153,7 @@ const Account: React.FC<AccountProps> = ({ logout, setPicture, setUsername, user
           role: 'destructive',
           handler: () => {
             logout();
-            router.push('/signin', 'none');
+            router.push('/signin', 'root');
           },
         },
       ],
@@ -194,7 +194,7 @@ const Account: React.FC<AccountProps> = ({ logout, setPicture, setUsername, user
               <IonItem button detail onClick={changePassword}>
                 Change Password
               </IonItem>
-              <IonItem button detail routerLink="/support" routerDirection="none">
+              <IonItem button detail routerLink="/support" routerDirection="root">
                 Support
               </IonItem>
             </IonList>

@@ -209,7 +209,7 @@ describe('Account', () => {
     expect(push).not.toHaveBeenCalled();
     act(() => button('Sign Out').handler());
 
-    expect(push).toHaveBeenCalledWith('/signin', 'none');
+    expect(push).toHaveBeenCalledWith('/signin', 'root');
     await waitFor(() => expect(user()).toHaveTextContent('false,undefined,undefined'));
   });
 
