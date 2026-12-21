@@ -7,10 +7,10 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@capacitor/android": "8.6.2",
+    "@capacitor/android": "8.7.1",
     "@capacitor/camera": "8.2.8",
-    "@capacitor/core": "8.6.2",
-    "@capacitor/ios": "8.6.2",
+    "@capacitor/core": "8.7.1",
+    "@capacitor/ios": "8.7.1",
     "@capacitor/preferences": "8.0.1",
     "@capacitor/splash-screen": "8.0.2",
     "@ionic/pwa-elements": "3.4.0",
@@ -51,7 +51,7 @@
     "not op_mini all"
   ],
   "devDependencies": {
-    "@capacitor/cli": "8.6.2",
+    "@capacitor/cli": "8.7.1",
     "@ionic/eslint-config": "^0.5.0",
     "@ionic/prettier-config": "^4.0.0",
     "@playwright/test": "^1.64.1",
