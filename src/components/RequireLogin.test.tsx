@@ -14,7 +14,7 @@ const renderAccount = (user: Partial<AppState['user']>) =>
       <p>Account page</p>
     </RequireLogin>,
     { state: makeState({ user }), url: '/account', path: '/account' },
-    [<Route key="login" path="/login" element={<p>Login page</p>} />],
+    [<Route key="signin" path="/signin" element={<p>Sign In page</p>} />],
   );
 
 describe('RequireLogin', () => {
@@ -24,17 +24,17 @@ describe('RequireLogin', () => {
     expect(screen.getByText('Account page')).toBeInTheDocument();
   });
 
-  it('opens the login page while logged out', () => {
+  it('opens the sign in page while logged out', () => {
     renderAccount({ isLoggedin: false });
 
-    expect(screen.getByText('Login page')).toBeInTheDocument();
+    expect(screen.getByText('Sign In page')).toBeInTheDocument();
     expect(screen.queryByText('Account page')).not.toBeInTheDocument();
   });
 
   it('waits for the saved login to load', () => {
     renderAccount({ isLoggedin: false, loading: true });
 
-    expect(screen.queryByText('Login page')).not.toBeInTheDocument();
+    expect(screen.queryByText('Sign In page')).not.toBeInTheDocument();
     expect(screen.queryByText('Account page')).not.toBeInTheDocument();
   });
 });

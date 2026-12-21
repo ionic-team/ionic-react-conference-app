@@ -8,10 +8,12 @@
   "type": "module",
   "dependencies": {
     "@capacitor/android": "8.6.2",
+    "@capacitor/camera": "8.2.8",
     "@capacitor/core": "8.6.2",
     "@capacitor/ios": "8.6.2",
     "@capacitor/preferences": "8.0.1",
     "@capacitor/splash-screen": "8.0.2",
+    "@ionic/pwa-elements": "3.4.0",
     "@ionic/react": "^9.1.0",
     "@ionic/react-router": "^9.1.0",
     "@types/leaflet": "^1.9.17",

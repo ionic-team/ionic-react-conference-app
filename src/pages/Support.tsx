@@ -6,22 +6,30 @@ import {
   IonPage,
   IonButtons,
   IonMenuButton,
-  IonRow,
-  IonCol,
   IonButton,
+  IonIcon,
+  IonItem,
+  IonList,
+  IonNote,
+  IonText,
   IonTextarea,
+  getMode,
   useIonAlert,
   useIonToast,
   useIonViewWillEnter,
   useIonViewWillLeave,
 } from '@ionic/react';
-import React, { useEffect, useState } from 'react';
+import { informationCircleOutline } from 'ionicons/icons';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 
-import './Support.scss';
 import { useLeaveGuard } from '../data/LeaveGuardContext';
+import { keepLogoClear } from '../util/keepLogoClear';
+import { requiredMessage } from '../util/requiredMessage';
 import { validationClasses } from '../util/validation';
 
 const Support: React.FC = () => {
+  const ios = getMode() === 'ios';
+  const contentRef = useRef<HTMLIonContentElement>(null);
   const [present, dismiss] = useIonToast();
   const [supportMessage, setSupportMessage] = useState('');
   const [submitted, setSubmitted] = useState(false);
@@ -33,10 +41,6 @@ const Support: React.FC = () => {
 
   useIonViewWillEnter(() => {
     setIsShowing(true);
-    present({
-      message: 'This does not actually send a support request.',
-      duration: 3000,
-    });
   });
 
   useIonViewWillLeave(() => {
@@ -60,6 +64,17 @@ const Support: React.FC = () => {
     });
   }, [isShowing, hasUnsentMessage, presentAlert, registerConfirmLeave]);
 
+  const onKeyboardDidShow = useCallback(() => keepLogoClear(contentRef.current), []);
+  useEffect(() => {
+    window.addEventListener('ionKeyboardDidShow', onKeyboardDidShow);
+    return () => window.removeEventListener('ionKeyboardDidShow', onKeyboardDidShow);
+  }, [onKeyboardDidShow]);
+
+  // On iOS, the one line under the form names every required field left empty
+  const missing = requiredMessage([
+    { label: 'Support message', invalid: !supportMessage, touched: submitted || touched },
+  ]);
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitted(true);
@@ -69,14 +84,25 @@ const Support: React.FC = () => {
       setSubmitted(false);
       setTouched(false);
 
-      // The hook only shows one toast at a time and ignores new ones while one is open, such as the notice
-      // shown when the page opens, so close that first.
+      // The hook only shows one toast at a time and ignores new ones while one is open, so close a confirmation
+      // that is still open before showing the next.
       await dismiss();
       present({
-        message: 'Your support request has been sent.',
+        message: 'Your message was not sent. This is a demo.',
         duration: 3000,
       });
     }
+  };
+
+  const field = {
+    value: supportMessage,
+    name: 'supportQuestion',
+    rows: 6,
+    placeholder: 'Describe your question or issue',
+    className: validationClasses(!!supportMessage, submitted || touched),
+    onIonBlur: () => setTouched(true),
+    onIonInput: (e: CustomEvent<{ value?: string | null }>) => setSupportMessage(e.detail.value ?? ''),
+    required: true,
   };
 
   return (
@@ -89,36 +115,50 @@ const Support: React.FC = () => {
           <IonTitle>Support</IonTitle>
         </IonToolbar>
       </IonHeader>
-      <IonContent>
-        <div className="support-logo">
-          <img src="/assets/img/appicon.svg" alt="Ionic Logo" />
+      <IonContent className="grouped" ref={contentRef}>
+        <div className="form-header">
+          <div className="form-logo form-logo-small" aria-hidden="true"></div>
+          <h1>How can we help?</h1>
+          <IonText color="medium">
+            <p>Send the conference team a message.</p>
+          </IonText>
         </div>
 
-        <div className="support-form">
-          <form onSubmit={submit} noValidate>
-            <IonTextarea
-              label="Enter your support message below"
-              labelPlacement="stacked"
-              fill="solid"
-              value={supportMessage}
-              name="supportQuestion"
-              rows={6}
-              className={validationClasses(!!supportMessage, submitted || touched)}
-              errorText="Support message is required"
-              onIonBlur={() => setTouched(true)}
-              onIonInput={(e) => setSupportMessage(e.detail.value!)}
-              required
-            />
+        <form onSubmit={submit} noValidate>
+          {ios ? (
+            <>
+              <IonList inset>
+                <IonItem>
+                  <IonTextarea {...field} label="Message" labelPlacement="stacked" aria-describedby="support-hint" />
+                </IonItem>
+              </IonList>
+              <IonNote id="support-hint" className={`group-footer form-hint${missing ? ' form-hint-error' : ''}`}>
+                {missing ?? 'Ask a question or tell us what went wrong'}
+              </IonNote>
+            </>
+          ) : (
+            <div className="form-fields">
+              <IonTextarea
+                {...field}
+                label="Message"
+                labelPlacement="floating"
+                fill="solid"
+                errorText="Support message is required"
+              />
+            </div>
+          )}
 
-            <IonRow>
-              <IonCol>
-                <IonButton expand="block" type="submit">
-                  Submit
-                </IonButton>
-              </IonCol>
-            </IonRow>
-          </form>
-        </div>
+          <div className="form-actions">
+            <IonButton expand="block" type="submit">
+              Send
+            </IonButton>
+          </div>
+        </form>
+
+        <IonNote className="form-demo-note">
+          <IonIcon icon={informationCircleOutline} aria-hidden="true" />
+          This is a demo. No real support requests will be submitted.
+        </IonNote>
       </IonContent>
     </IonPage>
   );
