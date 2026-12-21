@@ -1,4 +1,3 @@
-import { CameraSource } from '@capacitor/camera';
 import {
   IonHeader,
   IonToolbar,
@@ -26,6 +25,7 @@ import { connect } from '../data/connect';
 import { logout, setPicture, setUsername } from '../data/user/user.actions';
 import { avatarUrl } from '../util/avatar';
 import { getPicture } from '../util/picture';
+import type { PictureSource } from '../util/picture';
 
 // The same inputs every time, so the alert keeps what was typed when its message changes
 const passwordInputs: AlertInput[] = [
@@ -64,7 +64,7 @@ const Account: React.FC<AccountProps> = ({ logout, setPicture, setUsername, user
   const [presentAlert] = useIonAlert();
   const [presentToast] = useIonToast();
 
-  const choosePicture = async (source: CameraSource.Camera | CameraSource.Photos) => {
+  const choosePicture = async (source: PictureSource) => {
     const chosen = await getPicture(source);
     // Backing out of the camera or the picker keeps the current picture
     if (chosen) {
@@ -74,8 +74,8 @@ const Account: React.FC<AccountProps> = ({ logout, setPicture, setUsername, user
 
   const updatePicture = () => {
     const buttons = [
-      { text: 'Take Photo', handler: () => void choosePicture(CameraSource.Camera) },
-      { text: 'Choose from Library', handler: () => void choosePicture(CameraSource.Photos) },
+      { text: 'Take Photo', handler: () => void choosePicture('camera') },
+      { text: 'Choose from Library', handler: () => void choosePicture('library') },
     ];
     if (picture) {
       buttons.push({ text: 'Use Initials', handler: () => void setPicture(undefined) });

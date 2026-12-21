@@ -1,4 +1,3 @@
-import { CameraSource } from '@capacitor/camera';
 import type * as Ionic from '@ionic/react';
 import { act, fireEvent, waitFor } from '@testing-library/react';
 import { useContext } from 'react';
@@ -111,7 +110,7 @@ describe('Account', () => {
     fireEvent.click(item('Update Picture'));
     act(() => shown(presentActionSheet).button('Choose from Library').handler());
 
-    expect(getPicture).toHaveBeenCalledWith(CameraSource.Photos);
+    expect(getPicture).toHaveBeenCalledWith('library');
     await waitFor(() => expect(picture()).toBe('data:image/jpeg;base64,xyz'));
     expect(user()).toHaveTextContent('true,ionitron,data:image/jpeg;base64,xyz');
   });
@@ -123,7 +122,7 @@ describe('Account', () => {
     fireEvent.click(item('Update Picture'));
     await act(async () => shown(presentActionSheet).button('Take Photo').handler());
 
-    expect(getPicture).toHaveBeenCalledWith(CameraSource.Camera);
+    expect(getPicture).toHaveBeenCalledWith('camera');
     expect(picture()).toBe('data:image/jpeg;base64,abc');
   });
 
