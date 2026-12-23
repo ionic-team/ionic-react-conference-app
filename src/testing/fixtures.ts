@@ -1,6 +1,7 @@
 import type { AppState } from '../data/state';
 import { initialState } from '../data/state';
 import type { Session } from '../models/Schedule';
+import { GENERAL_FILTER } from '../models/Schedule';
 import type { Speaker } from '../models/Speaker';
 
 // The data files store ids as strings, which is what the route params are matched against.
@@ -16,7 +17,7 @@ export const makeSession = (overrides: Partial<Session> & Pick<Session, 'id' | '
   location: 'Hall 1',
   description: `About ${overrides.name}`,
   speakerNames: [],
-  tracks: ['Ionic'],
+  categories: ['Ionic'],
   ...overrides,
 });
 
@@ -26,7 +27,8 @@ export const breakfast = makeSession({
   timeStart: wed('08:00'),
   timeEnd: wed('09:00'),
   location: 'Dining Hall',
-  tracks: ['Food'],
+  categories: [],
+  eventType: 'Food & Drink',
 });
 export const ionicTooling = makeSession({
   id: id('2'),
@@ -34,7 +36,7 @@ export const ionicTooling = makeSession({
   timeStart: wed('09:45'),
   timeEnd: wed('10:00'),
   location: 'Executive Ballroom',
-  tracks: ['Tooling'],
+  categories: ['Tooling'],
   speakerNames: ['Rachel Rabbit'],
 });
 export const gettingStarted = makeSession({
@@ -43,7 +45,7 @@ export const gettingStarted = makeSession({
   timeStart: wed('09:15'),
   timeEnd: wed('09:45'),
   location: 'Hall 2',
-  tracks: ['Ionic'],
+  categories: ['Ionic'],
   speakerNames: ['Ted Turtle'],
 });
 export const reactSession = makeSession({
@@ -52,7 +54,7 @@ export const reactSession = makeSession({
   timeStart: wed('13:00'),
   timeEnd: wed('13:30'),
   location: 'Hall 3',
-  tracks: ['React'],
+  categories: ['React'],
   speakerNames: ['Rachel Rabbit', 'Ted Turtle'],
 });
 export const lunch = makeSession({
@@ -61,16 +63,17 @@ export const lunch = makeSession({
   timeStart: wed('12:00'),
   timeEnd: wed('13:00'),
   location: 'Dining Hall',
-  tracks: ['Food'],
+  categories: [],
+  eventType: 'Food & Drink',
 });
 
 export const keynote = makeSession({
   id: id('6'),
-  name: 'Keynote: The Future of Ionic',
+  name: "Keynote: What's Next for Cross-Platform Development",
   timeStart: thu('09:00'),
   timeEnd: thu('09:45'),
   location: 'Grand Ballroom A',
-  tracks: ['Ionic'],
+  categories: ['Ionic'],
   speakerNames: ['Ted Turtle'],
 });
 
@@ -122,8 +125,9 @@ export const makeState = ({
     timeZone: 'America/Chicago',
     sessions,
     speakers: [rachel, ted],
-    allTracks: ['Food', 'Ionic', 'React', 'Tooling'],
-    filteredTracks: ['Food', 'Ionic', 'React', 'Tooling'],
+    allCategories: ['Ionic', 'React', 'Tooling'],
+    // General events like meals have no category, and General starts shown along with every category
+    filteredCategories: [GENERAL_FILTER, 'Ionic', 'React', 'Tooling'],
     ...data,
   },
   user: { ...initialState.user, hasSeenTutorial: true, ...user },

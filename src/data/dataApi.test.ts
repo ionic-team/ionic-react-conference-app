@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { GENERAL_FILTER } from '../models/Schedule';
+
 import {
   getConfData,
   getUserData,
@@ -52,41 +54,29 @@ describe('getConfData', () => {
 
     expect(fetch).toHaveBeenCalledWith('/assets/data/data.json');
     expect(fetch).toHaveBeenCalledWith('/assets/data/locations.json');
-    expect(data.schedule.map((day) => day.date)).toEqual(['2047-05-15', '2047-05-16', '2047-05-17']);
-    expect(data.schedule.map((day) => day.groups.length)).toEqual([8, 9, 8]);
+    expect(data.schedule.map((day) => day.date)).toEqual(['2027-10-12', '2027-10-13', '2027-10-14']);
+    expect(data.schedule.map((day) => day.groups.length)).toEqual([11, 11, 12]);
     expect(data.timeZone).toBe('America/Chicago');
     expect(data.speakers).toHaveLength(13);
-    expect(data.locations.map((location) => location.name)).toContain('Ionic HQ');
+    expect(data.locations.map((location) => location.name)).toContain('Monona Terrace Convention Center');
   });
 
   it('flattens every day of the schedule into a list of sessions', async () => {
     const data = await getConfData();
 
-    expect(data.sessions).toHaveLength(52);
-    expect(data.sessions[0].name).toBe('Breakfast');
-    expect(data.sessions.find((session) => session.id === ('22' as unknown as number))?.name).toBe(
-      'Keynote: The Future of Ionic',
+    expect(data.sessions).toHaveLength(72);
+    expect(data.sessions[0].name).toBe('Registration and Badge Pickup');
+    expect(data.sessions.find((session) => session.id === ('27' as unknown as number))?.name).toBe(
+      "Keynote: What's Next for Cross-Platform Development",
     );
     expect(data.sessions.at(-1)?.name).toBe('Closing Remarks');
   });
 
-  it('collects each track once, sorted, and starts with every track shown', async () => {
+  it('collects each category once, sorted, and starts with General and every category shown', async () => {
     const data = await getConfData();
 
-    expect(data.allTracks).toEqual([
-      'Communication',
-      'Design',
-      'Documentation',
-      'Food',
-      'Ionic',
-      'Navigation',
-      'React',
-      'Services',
-      'Tooling',
-      'Workshop',
-    ]);
-    expect(data.filteredTracks).toEqual(data.allTracks);
-    expect(data.filteredTracks).not.toBe(data.allTracks);
+    expect(data.allCategories).toEqual(['Angular', 'Community', 'Design', 'Ionic', 'React', 'Tooling', 'Vue']);
+    expect(data.filteredCategories).toEqual([GENERAL_FILTER, ...data.allCategories]);
   });
 });
 

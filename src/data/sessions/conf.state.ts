@@ -13,11 +13,11 @@ export interface ConfState {
   speakers: Speaker[];
   favorites: number[];
   locations: Location[];
-  filteredTracks: string[];
+  filteredCategories: string[];
   favoritesOnly: boolean;
   searchText?: string;
   mapCenterId?: number;
   loading?: boolean;
-  allTracks: string[];
+  allCategories: string[];
   menuEnabled: boolean;
 }

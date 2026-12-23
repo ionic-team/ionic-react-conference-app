@@ -3,21 +3,18 @@
     "id": 1,
     "name": "Map Center",
     "lat": 43.071584,
-    "lng": -89.380120
-  }, {
+    "lng": -89.38012
+  },
+  {
     "id": 2,
     "name": "Monona Terrace Convention Center",
     "lat": 43.071584,
-    "lng": -89.380120
-  }, {
+    "lng": -89.38012
+  },
+  {
     "id": 3,
-    "name": "Ionic HQ",
-    "lat": 43.074395,
-    "lng": -89.381056
-  }, {
-    "id": 4,
-    "name": "Afterparty - Brocach Irish Pub",
-    "lat": 43.07336,
-    "lng": -89.38335
+    "name": "Hilton Madison Monona Terrace (Conference Hotel)",
+    "lat": 43.07258,
+    "lng": -89.38097
   }
 ]

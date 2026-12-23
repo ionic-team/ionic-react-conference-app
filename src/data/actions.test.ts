@@ -29,7 +29,7 @@ afterEach(() => {
 
 describe('loadConfData', () => {
   it('loads the conference data between loading flags', async () => {
-    const data = { allTracks: ['Ionic'] } as Awaited<ReturnType<typeof dataApi.getConfData>>;
+    const data = { allCategories: ['Ionic'] } as Awaited<ReturnType<typeof dataApi.getConfData>>;
     vi.mocked(dataApi.getConfData).mockResolvedValue(data);
     const dispatch = vi.fn();
 
