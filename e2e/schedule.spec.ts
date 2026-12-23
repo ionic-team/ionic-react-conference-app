@@ -37,7 +37,7 @@ const cardSurface = (page: Page, name: string) => sessionCard(page, name).locato
 const chipDotColor = (chip: Locator) =>
   chip.evaluate((element) => getComputedStyle(element, '::before').backgroundColor);
 
-// A Tuesday session of each category, with its accent color and, for the Material Design categories, its light surface
+// A Monday session of each category, with its accent color and, for the Material Design categories, its light surface
 const CATEGORY_CARDS = [
   { name: 'Getting Started with Ionic', color: 'rgb(0, 84, 233)' },
   { name: 'Modern Angular for Ionic Apps', color: 'rgb(172, 40, 43)' },
@@ -140,16 +140,16 @@ test.describe('Schedule', () => {
   });
 
   test('the day row selects the first day and shows a button for each day', async ({ page }) => {
-    await expect(dayButtons(page).locator('.day-weekday')).toHaveText(['Tue', 'Wed', 'Thu']);
-    await expect(dayButtons(page).locator('.day-number')).toHaveText(['12', '13', '14']);
-    await expect(daySelected(page, 'Tuesday, October 12')).toHaveAttribute('aria-selected', 'true');
-    await expect(daySelected(page, 'Wednesday, October 13')).toHaveAttribute('aria-selected', 'false');
+    await expect(dayButtons(page).locator('.day-weekday')).toHaveText(['Mon', 'Tue', 'Wed']);
+    await expect(dayButtons(page).locator('.day-number')).toHaveText(['14', '15', '16']);
+    await expect(daySelected(page, 'Monday, October 14')).toHaveAttribute('aria-selected', 'true');
+    await expect(daySelected(page, 'Tuesday, October 15')).toHaveAttribute('aria-selected', 'false');
   });
 
   test('switching days shows the sessions of that day', async ({ page }) => {
-    await dayButton(page, 'Wednesday, October 13').click();
+    await dayButton(page, 'Tuesday, October 15').click();
 
-    await expect(daySelected(page, 'Wednesday, October 13')).toHaveAttribute('aria-selected', 'true');
+    await expect(daySelected(page, 'Tuesday, October 15')).toHaveAttribute('aria-selected', 'true');
     await expect(sessionLink(page, "Keynote: What's Next for Cross-Platform Development")).toHaveAccessibleName(
       /Keynote: What's Next for Cross-Platform Development 9:00 am – 10:00 am · Madison Ballroom/,
     );
@@ -158,7 +158,7 @@ test.describe('Schedule', () => {
     await expect(timeGroups(page)).toHaveCount(11);
     await expect(timeGroups(page).last()).toContainText('6:00 pm');
 
-    await dayButton(page, 'Thursday, October 14').click();
+    await dayButton(page, 'Wednesday, October 16').click();
     await expect(sessionLink(page, 'Keynote: Building Apps That Last')).toHaveAccessibleName(
       /Keynote: Building Apps That Last 9:00 am – 9:45 am · Madison Ballroom/,
     );
@@ -168,7 +168,7 @@ test.describe('Schedule', () => {
     await expect(visibleSessions(page)).toHaveCount(27);
     await expect(timeGroups(page)).toHaveCount(12);
 
-    await dayButton(page, 'Tuesday, October 12').click();
+    await dayButton(page, 'Monday, October 14').click();
     await expect(sessionLink(page, 'Keynote: Building for Every Platform')).toBeVisible();
     await expect(visibleSessions(page)).toHaveCount(23);
   });
@@ -181,7 +181,7 @@ test.describe('Schedule', () => {
     await content.evaluate((el) => (el as Content).scrollToBottom());
     await expect.poll(scrollTop).toBeGreaterThan(0);
 
-    await dayButton(page, 'Wednesday, October 13').click();
+    await dayButton(page, 'Tuesday, October 15').click();
 
     await expect(sessionLink(page, "Keynote: What's Next for Cross-Platform Development")).toBeVisible();
     await expect.poll(scrollTop).toBe(0);
@@ -215,10 +215,10 @@ test.describe('Schedule', () => {
   });
 
   test('search only looks in the selected day', async ({ page }) => {
-    await dayButton(page, 'Wednesday, October 13').click();
+    await dayButton(page, 'Tuesday, October 15').click();
     await (await openSearch(page)).fill('form');
 
-    // The search matches anywhere in the name, so Performance and Cross-Platform are found too, while the Tuesday
+    // The search matches anywhere in the name, so Performance and Cross-Platform are found too, while the Monday
     // sessions with Platform in their names are not
     await expect(visibleSessions(page)).toHaveCount(4);
     await expect(sessionLink(page, "Keynote: What's Next for Cross-Platform Development")).toBeVisible();

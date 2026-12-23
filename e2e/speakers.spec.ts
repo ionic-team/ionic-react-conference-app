@@ -51,7 +51,7 @@ test.describe('Speakers', () => {
     await expect(page).toHaveURL(/\/tabs\/speakers\/sessions\/7$/);
     const detail = visiblePage(page, 'session-detail-page');
     await expect(detail.getByRole('heading', { level: 1 })).toHaveText('Modern Angular for Ionic Apps');
-    await expect(detail).toContainText('Tuesday, October 12');
+    await expect(detail).toContainText('Monday, October 14');
     await expect(detail).toContainText('10:00 am – 10:30 am');
     await expect(detail).toContainText('Hall of Ideas E');
 
@@ -65,7 +65,7 @@ test.describe('Speakers', () => {
     await expect(page).toHaveURL(/\/tabs\/speakers\/sessions\/34$/);
     const detail = visiblePage(page, 'session-detail-page');
     await expect(detail.getByRole('heading', { level: 1 })).toHaveText('Modern Build Tooling for Ionic Apps');
-    await expect(detail).toContainText('Wednesday, October 13');
+    await expect(detail).toContainText('Tuesday, October 15');
     await expect(detail).toContainText('11:00 am – 11:30 am');
   });
 

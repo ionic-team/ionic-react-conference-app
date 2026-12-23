@@ -54,7 +54,7 @@ describe('getConfData', () => {
 
     expect(fetch).toHaveBeenCalledWith('/assets/data/data.json');
     expect(fetch).toHaveBeenCalledWith('/assets/data/locations.json');
-    expect(data.schedule.map((day) => day.date)).toEqual(['2027-10-12', '2027-10-13', '2027-10-14']);
+    expect(data.schedule.map((day) => day.date)).toEqual(['2047-10-14', '2047-10-15', '2047-10-16']);
     expect(data.schedule.map((day) => day.groups.length)).toEqual([11, 11, 12]);
     expect(data.timeZone).toBe('America/Chicago');
     expect(data.speakers).toHaveLength(13);

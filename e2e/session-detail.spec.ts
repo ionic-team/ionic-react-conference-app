@@ -80,14 +80,14 @@ test.describe('Session detail', () => {
     await expect(page).toHaveURL(/\/tabs\/schedule\/6$/);
     await expect(detail(page).getByRole('heading', { level: 1 })).toHaveText('Getting Started with Ionic');
     await expect(detail(page).locator('.category-chip')).toHaveText(['Ionic']);
-    await expect(detail(page).locator('.session-date')).toHaveText('Tuesday, October 12');
+    await expect(detail(page).locator('.session-date')).toHaveText('Monday, October 14');
     await expect(detail(page).locator('.session-time')).toHaveText('10:00 am – 10:45 am');
     await expect(detail(page).locator('.session-duration')).toHaveText('45-minute session');
     await expect(detail(page).locator('.session-location')).toHaveText('Lecture Hall');
     await expect(detail(page)).toContainText('how pages, navigation and components fit together');
   });
 
-  test('shows the 25-minute Design session on Tuesday morning', async ({ page }) => {
+  test('shows the 25-minute Design session on Monday morning', async ({ page }) => {
     await sessionLink(page, 'Designing Cross-Platform Experiences That Feel Native').click();
 
     await expect(page).toHaveURL(/\/tabs\/schedule\/75$/);
@@ -95,8 +95,8 @@ test.describe('Session detail', () => {
       'Designing Cross-Platform Experiences That Feel Native',
     );
     await expect(detail(page).locator('.category-chip')).toHaveText(['Design']);
-    await expect(detail(page).locator('.session-date')).toHaveText('Tuesday, October 12');
-    await expect(detail(page).locator('.date-tile')).toHaveText(/Oct\s*12/i);
+    await expect(detail(page).locator('.session-date')).toHaveText('Monday, October 14');
+    await expect(detail(page).locator('.date-tile')).toHaveText(/Oct\s*14/i);
     await expect(detail(page).locator('.session-time')).toHaveText('9:30 am – 9:55 am');
     await expect(detail(page).locator('.session-duration')).toHaveText('25-minute session');
     await expect(detail(page).locator('.session-location')).toHaveText('Hall of Ideas F');
@@ -113,20 +113,20 @@ test.describe('Session detail', () => {
   });
 
   test('shows the day of a session on a later day', async ({ page }) => {
-    await dayButton(page, 'Wednesday, October 13').click();
+    await dayButton(page, 'Tuesday, October 15').click();
     await sessionLink(page, "Keynote: What's Next for Cross-Platform Development").click();
 
     await expect(page).toHaveURL(/\/tabs\/schedule\/27$/);
     await expect(detail(page).getByRole('heading', { level: 1 })).toHaveText(
       "Keynote: What's Next for Cross-Platform Development",
     );
-    await expect(detail(page)).toContainText('Wednesday, October 13');
+    await expect(detail(page)).toContainText('Tuesday, October 15');
     await expect(detail(page)).toContainText('9:00 am – 10:00 am');
     await expect(detail(page)).toContainText('Madison Ballroom');
 
     // Going back keeps the selected day.
     await backButton(page, 'session-detail-page').click();
-    await expect(daySelected(page, 'Wednesday, October 13')).toHaveAttribute('aria-selected', 'true');
+    await expect(daySelected(page, 'Tuesday, October 15')).toHaveAttribute('aria-selected', 'true');
     await expect(sessionLink(page, "Keynote: What's Next for Cross-Platform Development")).toBeVisible();
   });
 
@@ -149,7 +149,7 @@ test.describe('Session detail', () => {
     await page.goto('/tabs/schedule/53');
 
     await expect(detail(page).getByRole('heading', { level: 1 })).toHaveText('Securing Mobile Apps');
-    await expect(detail(page)).toContainText('Thursday, October 14');
+    await expect(detail(page)).toContainText('Wednesday, October 16');
     await expect(detail(page)).toContainText('11:00 am – 11:45 am');
   });
 
@@ -180,7 +180,7 @@ test.describe('Session detail', () => {
 
     await expect(detail(page).getByRole('heading', { level: 1 })).toHaveText('Designing for iOS and Material Design');
     await expect(detail(page).locator('.category-chip')).toHaveText(['Design']);
-    await expect(detail(page)).toContainText('Tuesday, October 12');
+    await expect(detail(page)).toContainText('Monday, October 14');
     await expect(detail(page)).toContainText('10:00 am – 10:45 am');
     await expect(detail(page)).toContainText('Hall of Ideas F');
 

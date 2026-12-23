@@ -43,7 +43,7 @@ export const dayButtons = (page: Page): Locator =>
   visiblePage(page, 'schedule-page').locator('ion-segment-button').filter({ visible: true });
 
 /**
- * A day in the schedule's day row, named by its full date such as "Wednesday, October 13". The segment button's host
+ * A day in the schedule's day row, named by its full date such as "Tuesday, October 15". The segment button's host
  * receives the clicks, and its inner tab has the name.
  */
 export const dayButton = (page: Page, name: string): Locator =>

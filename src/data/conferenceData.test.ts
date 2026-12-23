@@ -55,7 +55,7 @@ describe('conference data', () => {
   it('matches the known fingerprint', () => {
     // The conference data is shared, so this fingerprint changes whenever the data does
     expect(createHash('sha256').update(raw).digest('hex')).toBe(
-      '2592e0fec0eaab22b1722a8d78f94dfab8d5720f5318ca6bab689c7b44860621',
+      'b8d576d6ae06e7e8152279393b3b28cf716959efc431b216f82ab33ea36e583f',
     );
   });
 
@@ -129,19 +129,19 @@ describe('conference data', () => {
     );
   });
 
-  it('opens Tuesday at 9:30 am with the 25-minute Design session that ends before the 10:00 am sessions', () => {
-    const tuesday = entries.filter((entry) => entry.day === '2027-10-12');
+  it('opens Monday at 9:30 am with the 25-minute Design session that ends before the 10:00 am sessions', () => {
+    const monday = entries.filter((entry) => entry.day === '2047-10-14');
     const designSession = sessions.find((session) => session.id === '75');
 
-    expect(tuesday).toHaveLength(23);
+    expect(monday).toHaveLength(23);
     expect(
-      tuesday.filter((entry) => entry.group === '2027-10-12T09:30:00-05:00').map((entry) => entry.session.id),
+      monday.filter((entry) => entry.group === '2047-10-14T09:30:00-05:00').map((entry) => entry.session.id),
     ).toEqual(['75']);
     expect(designSession).toMatchObject({
       name: 'Designing Cross-Platform Experiences That Feel Native',
       location: 'Hall of Ideas F',
-      timeStart: '2027-10-12T09:30:00-05:00',
-      timeEnd: '2027-10-12T09:55:00-05:00',
+      timeStart: '2047-10-14T09:30:00-05:00',
+      timeEnd: '2047-10-14T09:55:00-05:00',
       categories: ['Design'],
       speakerNames: ['Gino Giraffe'],
     });
