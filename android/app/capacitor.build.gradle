@@ -8,6 +8,7 @@ android {
 }
 
 dependencies {
+    implementation project(':capacitor-camera')
     implementation project(':capacitor-preferences')
     implementation project(':capacitor-splash-screen')
 

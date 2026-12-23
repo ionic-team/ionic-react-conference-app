@@ -2,14 +2,13 @@ import { IonRouterContext } from '@ionic/react';
 import type React from 'react';
 import { useEffect, useContext, useRef } from 'react';
 
-import type { setIsLoggedIn, setUsername } from '../data/user/user.actions';
+import type { logout } from '../data/user/user.actions';
 
 interface RedirectToLoginProps {
-  setIsLoggedIn: typeof setIsLoggedIn;
-  setUsername: typeof setUsername;
+  logout: typeof logout;
 }
 
-const RedirectToLogin: React.FC<RedirectToLoginProps> = ({ setIsLoggedIn, setUsername }) => {
+const RedirectToLogin: React.FC<RedirectToLoginProps> = ({ logout }) => {
   const ionRouterContext = useContext(IonRouterContext);
   const hasRedirected = useRef(false);
   useEffect(() => {
@@ -17,10 +16,9 @@ const RedirectToLogin: React.FC<RedirectToLoginProps> = ({ setIsLoggedIn, setUse
       return;
     }
     hasRedirected.current = true;
-    setIsLoggedIn(false);
-    setUsername(undefined);
+    logout();
     ionRouterContext.push('/tabs/schedule');
-  }, [ionRouterContext, setIsLoggedIn, setUsername]);
+  }, [ionRouterContext, logout]);
   return null;
 };
 

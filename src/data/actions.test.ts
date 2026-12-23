@@ -1,9 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { makeState } from '../testing/fixtures';
+
 import * as dataApi from './dataApi';
 import { loadLocations } from './locations/locations.actions';
 import { loadConfData } from './sessions/sessions.actions';
-import { loadUserData, setHasSeenTutorial, setIsLoggedIn, setUsername } from './user/user.actions';
+import { reducers } from './state';
+import { loadUserData, logout, setHasSeenTutorial, setIsLoggedIn, setPicture, setUsername } from './user/user.actions';
 
 vi.mock('./dataApi', () => ({
   getConfData: vi.fn(),
@@ -11,6 +14,7 @@ vi.mock('./dataApi', () => ({
   setIsLoggedInData: vi.fn(),
   setHasSeenTutorialData: vi.fn(),
   setUsernameData: vi.fn(),
+  setPictureData: vi.fn(),
 }));
 
 beforeEach(() => {
@@ -41,7 +45,7 @@ describe('loadConfData', () => {
 
 describe('loadUserData', () => {
   it('loads the saved user data between loading flags', async () => {
-    const data = { isLoggedin: true, hasSeenTutorial: true, username: 'ionitron' };
+    const data = { isLoggedin: true, hasSeenTutorial: true, username: 'ionitron', picture: undefined };
     vi.mocked(dataApi.getUserData).mockResolvedValue(data);
     const dispatch = vi.fn();
 
@@ -67,6 +71,30 @@ describe('user actions that are saved', () => {
 
     expect(await setUsername()(vi.fn())).toEqual({ type: 'set-username', username: undefined });
     expect(dataApi.setUsernameData).toHaveBeenLastCalledWith(undefined);
+  });
+
+  it('setPicture saves the picture before returning its action', async () => {
+    expect(await setPicture('data:image/jpeg;base64,abc')(vi.fn())).toEqual({
+      type: 'set-picture',
+      picture: 'data:image/jpeg;base64,abc',
+    });
+    expect(dataApi.setPictureData).toHaveBeenCalledWith('data:image/jpeg;base64,abc');
+
+    expect(await setPicture()(vi.fn())).toEqual({ type: 'set-picture', picture: undefined });
+    expect(dataApi.setPictureData).toHaveBeenLastCalledWith(undefined);
+  });
+
+  it('logout forgets the login, the username and the picture', async () => {
+    const action = await logout()(vi.fn());
+
+    expect(dataApi.setIsLoggedInData).toHaveBeenCalledWith(false);
+    expect(dataApi.setUsernameData).toHaveBeenCalledWith(undefined);
+    expect(dataApi.setPictureData).toHaveBeenCalledWith(undefined);
+    const state = reducers(
+      makeState({ user: { isLoggedin: true, username: 'ionitron', picture: 'data:image/jpeg;base64,abc' } }),
+      action,
+    );
+    expect(state.user).toMatchObject({ isLoggedin: false, username: undefined, picture: undefined });
   });
 
   it('setHasSeenTutorial saves the tutorial flag before returning its action', async () => {

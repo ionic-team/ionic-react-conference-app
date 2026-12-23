@@ -13,6 +13,7 @@ const locationsUrl = '/assets/data/locations.json';
 const HAS_LOGGED_IN = 'hasLoggedIn';
 const HAS_SEEN_TUTORIAL = 'hasSeenTutorial';
 const USERNAME = 'username';
+const PICTURE = 'picture';
 const APPEARANCE = 'appearance';
 const APPEARANCES: Appearance[] = ['system', 'light', 'dark'];
 const CONFERENCE_TIME_ZONE = 'conference_time_zone';
@@ -50,19 +51,23 @@ export const getUserData = async (): Promise<{
   isLoggedin: boolean;
   hasSeenTutorial: boolean;
   username: string | undefined;
+  picture: string | undefined;
 }> => {
   const response = await Promise.all([
     Storage.get({ key: HAS_LOGGED_IN }),
     Storage.get({ key: HAS_SEEN_TUTORIAL }),
     Storage.get({ key: USERNAME }),
+    Storage.get({ key: PICTURE }),
   ]);
   const isLoggedin = (await response[0].value) === 'true';
   const hasSeenTutorial = (await response[1].value) === 'true';
   const username = (await response[2].value) || undefined;
+  const picture = response[3].value || undefined;
   const data = {
     isLoggedin,
     hasSeenTutorial,
     username,
+    picture,
   };
   return data;
 };
@@ -112,5 +117,14 @@ export const setUsernameData = async (username?: string): Promise<void> => {
     await Storage.remove({ key: USERNAME });
   } else {
     await Storage.set({ key: USERNAME, value: username });
+  }
+};
+
+// Saves the picture the user took or chose, or removes it to go back to their initials.
+export const setPictureData = async (picture?: string): Promise<void> => {
+  if (!picture) {
+    await Storage.remove({ key: PICTURE });
+  } else {
+    await Storage.set({ key: PICTURE, value: picture });
   }
 };
