@@ -27,11 +27,11 @@ test.describe('Speakers', () => {
 
     const burt = speakerCard(page, 'Burt Bear');
     await expect(burt).toContainText('Software Engineer');
-    await expect(burt.getByRole('link', { name: 'The Ionic Package' })).toBeVisible();
-    await expect(burt.getByRole('link', { name: 'Push Notifications in Ionic' })).toBeVisible();
+    await expect(burt.getByRole('link', { name: 'Modern Angular for Ionic Apps' })).toBeVisible();
+    await expect(burt.getByRole('link', { name: 'State Management with Pinia' })).toBeVisible();
     // Sessions on the later days are listed too.
-    await expect(burt.getByRole('link', { name: 'Capacitor Plugins' })).toBeVisible();
-    await expect(burt.getByRole('link', { name: 'Performance Tips' })).toBeVisible();
+    await expect(burt.getByRole('link', { name: 'Modern Build Tooling for Ionic Apps' })).toBeVisible();
+    await expect(burt.getByRole('link', { name: 'Sharing Components Across Frameworks' })).toBeVisible();
   });
 
   test('opens the speaker detail', async ({ page }) => {
@@ -46,27 +46,27 @@ test.describe('Speakers', () => {
   });
 
   test('opens a session from its speaker card', async ({ page }) => {
-    await speakerCard(page, 'Burt Bear').getByRole('link', { name: 'The Ionic Package' }).click();
+    await speakerCard(page, 'Burt Bear').getByRole('link', { name: 'Modern Angular for Ionic Apps' }).click();
 
-    await expect(page).toHaveURL(/\/tabs\/speakers\/sessions\/15$/);
+    await expect(page).toHaveURL(/\/tabs\/speakers\/sessions\/7$/);
     const detail = visiblePage(page, 'session-detail-page');
-    await expect(detail.getByRole('heading', { level: 1 })).toHaveText('The Ionic Package');
-    await expect(detail).toContainText('Wednesday, May 15');
-    await expect(detail).toContainText('1:30 pm – 2:00 pm');
-    await expect(detail).toContainText('Grand Ballroom B');
+    await expect(detail.getByRole('heading', { level: 1 })).toHaveText('Modern Angular for Ionic Apps');
+    await expect(detail).toContainText('Monday, October 14');
+    await expect(detail).toContainText('10:00 am – 10:30 am');
+    await expect(detail).toContainText('Hall of Ideas E');
 
     await backButton(page, 'session-detail-page').click();
     await expect(page).toHaveURL(/\/tabs\/speakers$/);
   });
 
   test('opens a session on a later day from its speaker card', async ({ page }) => {
-    await speakerCard(page, 'Burt Bear').getByRole('link', { name: 'Capacitor Plugins' }).click();
+    await speakerCard(page, 'Burt Bear').getByRole('link', { name: 'Modern Build Tooling for Ionic Apps' }).click();
 
-    await expect(page).toHaveURL(/\/tabs\/speakers\/sessions\/25$/);
+    await expect(page).toHaveURL(/\/tabs\/speakers\/sessions\/34$/);
     const detail = visiblePage(page, 'session-detail-page');
-    await expect(detail.getByRole('heading', { level: 1 })).toHaveText('Capacitor Plugins');
-    await expect(detail).toContainText('Thursday, May 16');
-    await expect(detail).toContainText('10:15 am – 10:45 am');
+    await expect(detail.getByRole('heading', { level: 1 })).toHaveText('Modern Build Tooling for Ionic Apps');
+    await expect(detail).toContainText('Tuesday, October 15');
+    await expect(detail).toContainText('11:00 am – 11:30 am');
   });
 
   test('the back button on the speaker detail returns to the speaker list', async ({ page }) => {

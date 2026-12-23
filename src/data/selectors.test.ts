@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Schedule, ScheduleGroup } from '../models/Schedule';
+import { GENERAL_FILTER } from '../models/Schedule';
 import {
   breakfast,
   gettingStarted,
@@ -47,7 +48,7 @@ describe('getSelectedDay', () => {
     const state = reducers(makeState(), setSelectedDate('2047-05-16'));
 
     expect(getSelectedDay(state).date).toBe('2047-05-16');
-    expect(summarize(getFilteredSchedule(state))).toEqual([['9:00 am', ['Keynote: The Future of Ionic']]]);
+    expect(summarize(getFilteredSchedule(state))).toEqual([['9:00 am', [keynote.name]]]);
   });
 
   it('falls back to the first day when the selected day is not in the schedule', () => {
@@ -109,21 +110,31 @@ describe('getFilteredSchedule', () => {
     ]);
   });
 
-  it('lists a session once when more than one of its tracks is selected', () => {
-    const workshop = makeSession({ id: 10, name: 'Ionic React Workshop', tracks: ['Ionic', 'React'] });
+  it('lists a session once when more than one of its categories is selected', () => {
+    const workshop = makeSession({ id: 10, name: 'Ionic React Workshop', categories: ['Ionic', 'React'] });
     const state = makeState({
       data: { schedule: oneDay([{ time: wed('09:00'), sessions: [workshop] }]) },
     });
 
     expect(summarize(getFilteredSchedule(state))).toEqual([['9:00 am', ['Ionic React Workshop']]]);
-    // It is still listed when only one of its tracks is selected.
-    expect(summarize(getFilteredSchedule({ ...state, data: { ...state.data, filteredTracks: ['React'] } }))).toEqual([
-      ['9:00 am', ['Ionic React Workshop']],
+    // It is still listed when only one of its categories is selected.
+    expect(
+      summarize(getFilteredSchedule({ ...state, data: { ...state.data, filteredCategories: ['React'] } })),
+    ).toEqual([['9:00 am', ['Ionic React Workshop']]]);
+  });
+
+  it('leaves out the sessions of excluded categories and groups left empty', () => {
+    const state = makeState({ data: { filteredCategories: [GENERAL_FILTER, 'Ionic'] } });
+
+    expect(summarize(getFilteredSchedule(state))).toEqual([
+      ['8:00 am', ['Breakfast']],
+      ['9:00 am', ['Getting Started with Ionic']],
+      ['12:00 pm', ['Lunch']],
     ]);
   });
 
-  it('leaves out the sessions of excluded tracks and groups left empty', () => {
-    const state = makeState({ data: { filteredTracks: ['Ionic', 'React', 'Tooling'] } });
+  it('leaves out the general events when General is not selected', () => {
+    const state = makeState({ data: { filteredCategories: ['Ionic', 'React', 'Tooling'] } });
 
     expect(summarize(getFilteredSchedule(state))).toEqual([
       ['9:00 am', ['Getting Started with Ionic', 'Ionic Tooling']],
@@ -131,8 +142,20 @@ describe('getFilteredSchedule', () => {
     ]);
   });
 
-  it('shows no sessions when every track is excluded', () => {
-    expect(getFilteredSchedule(makeState({ data: { filteredTracks: [] } })).groups).toEqual([]);
+  it('shows no sessions, general events included, when nothing is selected', () => {
+    expect(getFilteredSchedule(makeState({ data: { filteredCategories: [] } })).groups).toEqual([]);
+  });
+
+  it('keeps the general events with no category when only General is selected', () => {
+    const registration = makeSession({ id: 10, name: 'Registration', categories: [] });
+    const state = makeState({
+      data: {
+        schedule: oneDay([{ time: wed('08:00'), sessions: [registration, ionicTooling] }]),
+        filteredCategories: [GENERAL_FILTER],
+      },
+    });
+
+    expect(summarize(getFilteredSchedule(state))).toEqual([['8:00 am', ['Registration']]]);
   });
 
   it('does not reorder the schedule in the state', () => {
@@ -164,13 +187,13 @@ describe('getSearchedSchedule', () => {
   });
 
   it('only matches session names', () => {
-    // "Dining Hall" is a location and "Food" a track, so neither matches.
+    // "Dining Hall" is a location and "Food & Drink" an event type, so neither matches.
     expect(getSearchedSchedule(makeState({ data: { searchText: 'dining' } })).groups).toEqual([]);
     expect(getSearchedSchedule(makeState({ data: { searchText: 'food' } })).groups).toEqual([]);
   });
 
-  it('searches within the tracks that are not excluded', () => {
-    const state = makeState({ data: { searchText: 'ionic', filteredTracks: ['Tooling'] } });
+  it('searches within the categories that are not excluded', () => {
+    const state = makeState({ data: { searchText: 'ionic', filteredCategories: ['Tooling'] } });
 
     expect(summarize(getSearchedSchedule(state))).toEqual([['9:00 am', ['Ionic Tooling']]]);
   });
@@ -190,15 +213,15 @@ describe('getGroupedFavorites', () => {
     expect(getGroupedFavorites(makeState()).groups).toEqual([]);
   });
 
-  it('applies the search and the track filter to the favorites', () => {
+  it('applies the search and the category filter to the favorites', () => {
     const favorites = [breakfast.id, ionicTooling.id, gettingStarted.id];
 
     expect(summarize(getGroupedFavorites(makeState({ data: { favorites, searchText: 'tool' } })))).toEqual([
       ['9:00 am', ['Ionic Tooling']],
     ]);
-    expect(summarize(getGroupedFavorites(makeState({ data: { favorites, filteredTracks: ['Food'] } })))).toEqual([
-      ['8:00 am', ['Breakfast']],
-    ]);
+    expect(
+      summarize(getGroupedFavorites(makeState({ data: { favorites, filteredCategories: [GENERAL_FILTER] } }))),
+    ).toEqual([['8:00 am', ['Breakfast']]]);
   });
 });
 

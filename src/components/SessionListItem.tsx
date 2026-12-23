@@ -1,13 +1,26 @@
 import type { AlertButton } from '@ionic/react';
-import { IonIcon, IonItemSliding, IonItem, IonLabel, IonItemOptions, IonItemOption, useIonToast } from '@ionic/react';
+import {
+  IonAvatar,
+  IonChip,
+  IonIcon,
+  IonItemSliding,
+  IonItem,
+  IonLabel,
+  IonItemOptions,
+  IonItemOption,
+  useIonToast,
+} from '@ionic/react';
 import { star } from 'ionicons/icons';
 import React, { useRef } from 'react';
 
 import type { Session } from '../models/Schedule';
+import type { Speaker } from '../models/Speaker';
+import { categoryColor, categorySurface } from '../util/categoryColor';
 import { formatTime } from '../util/scheduleTime';
 
 interface SessionListItemProps {
   session: Session;
+  speakers: Speaker[];
   timeZone: string;
   hour24: boolean;
   listType: 'all' | 'favorites';
@@ -23,6 +36,7 @@ const SessionListItem: React.FC<SessionListItemProps> = ({
   onRemoveFavorite,
   onShowAlert,
   session,
+  speakers,
   timeZone,
   hour24,
   listType,
@@ -76,15 +90,56 @@ const SessionListItem: React.FC<SessionListItemProps> = ({
   };
 
   return (
-    <IonItemSliding ref={ionItemSlidingRef} className={'track-' + session.tracks[0].toLowerCase()}>
-      <IonItem routerLink={`/tabs/schedule/${session.id}`}>
+    // Each session is a card tinted in its first category color, and general events like meals have no category
+    <IonItemSliding
+      ref={ionItemSlidingRef}
+      className={session.categories.length ? 'session-card' : 'session-card session-card-general'}
+      style={
+        session.categories.length
+          ? ({
+              '--category-color': categoryColor(session.categories[0]),
+              '--category-surface': categorySurface(session.categories[0]),
+            } as React.CSSProperties)
+          : undefined
+      }
+    >
+      <IonItem routerLink={`/tabs/schedule/${session.id}`} detail={false}>
         <IonLabel>
+          {session.categories.length > 0 && (
+            <div className="category-chips">
+              {session.categories.map((category) => (
+                <IonChip
+                  key={category}
+                  className="category-chip"
+                  style={{ '--category-color': categoryColor(category) } as React.CSSProperties}
+                >
+                  {category}
+                </IonChip>
+              ))}
+            </div>
+          )}
+          {session.categories.length === 0 && session.eventType && (
+            <div className="category-chips">
+              <IonChip className="event-badge">{session.eventType}</IonChip>
+            </div>
+          )}
           <h3>{session.name}</h3>
           <p>
-            {formatTime(session.timeStart, timeZone, hour24)} &mdash;&nbsp;
-            {formatTime(session.timeEnd, timeZone, hour24)}:&nbsp;
-            {session.location}
+            {formatTime(session.timeStart, timeZone, hour24)} &ndash; {formatTime(session.timeEnd, timeZone, hour24)}{' '}
+            &middot; {session.location}
           </p>
+          {speakers.length > 0 && (
+            <div className="session-speakers">
+              <span className="speaker-avatars" aria-hidden="true">
+                {speakers.map((speaker) => (
+                  <IonAvatar key={speaker.id}>
+                    <img src={speaker.profilePic} alt="" />
+                  </IonAvatar>
+                ))}
+              </span>
+              <span>{speakers.map((speaker) => speaker.name).join(', ')}</span>
+            </div>
+          )}
         </IonLabel>
         {isFavorite && (
           <IonIcon className="favorite-indicator" slot="end" icon={star} color="warning" aria-label="Favorite" />

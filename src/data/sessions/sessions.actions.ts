@@ -41,10 +41,10 @@ export const clearFavorites = () =>
     type: 'clear-favorites',
   }) as const;
 
-export const updateFilteredTracks = (filteredTracks: string[]) =>
+export const updateFilteredCategories = (filteredCategories: string[]) =>
   ({
-    type: 'update-filtered-tracks',
-    filteredTracks,
+    type: 'update-filtered-categories',
+    filteredCategories,
   }) as const;
 
 export const setFavoritesOnly = (favoritesOnly: boolean) =>
@@ -77,7 +77,7 @@ export type SessionsActions =
   | ActionType<typeof addFavorite>
   | ActionType<typeof removeFavorite>
   | ActionType<typeof clearFavorites>
-  | ActionType<typeof updateFilteredTracks>
+  | ActionType<typeof updateFilteredCategories>
   | ActionType<typeof setFavoritesOnly>
   | ActionType<typeof setSearchText>
   | ActionType<typeof setSelectedDate>

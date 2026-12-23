@@ -8,20 +8,25 @@ import {
   IonBackButton,
   IonButton,
   IonIcon,
-  IonText,
   IonList,
+  IonListHeader,
   IonItem,
   IonLabel,
+  IonAvatar,
+  IonChip,
+  getMode,
 } from '@ionic/react';
-import { starOutline, star, share, cloudDownload } from 'ionicons/icons';
+import { locationOutline, shareOutline, shareSharp, star, starOutline } from 'ionicons/icons';
 import React, { useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useLocation, useParams } from 'react-router-dom';
 
 import { connect } from '../data/connect';
 import * as selectors from '../data/selectors';
 import { addFavorite, removeFavorite } from '../data/sessions/sessions.actions';
 import type { Session } from '../models/Schedule';
-import { formatDate, formatTime } from '../util/scheduleTime';
+import type { Speaker } from '../models/Speaker';
+import { categoryColor } from '../util/categoryColor';
+import { formatDuration, formatTime, monthDay, weekdayAndDate } from '../util/scheduleTime';
 import './SessionDetail.scss';
 
 interface OwnProps {
@@ -30,6 +35,7 @@ interface OwnProps {
 
 interface StateProps {
   session?: Session;
+  speakers: Speaker[];
   favoriteSessions: number[];
   timeZone: string;
   hour24: boolean;
@@ -44,6 +50,7 @@ type SessionDetailProps = OwnProps & StateProps & DispatchProps;
 
 const SessionDetail: React.FC<SessionDetailProps> = ({
   session,
+  speakers,
   addFavorite,
   removeFavorite,
   favoriteSessions,
@@ -51,6 +58,8 @@ const SessionDetail: React.FC<SessionDetailProps> = ({
   hour24,
 }) => {
   const [showShare, setShowShare] = useState(false);
+  const location = useLocation();
+  const ios = getMode() === 'ios';
 
   if (!session) {
     return <div>Session not found</div>;
@@ -61,13 +70,21 @@ const SessionDetail: React.FC<SessionDetailProps> = ({
   const toggleFavorite = () => {
     isFavorite ? removeFavorite(session.id) : addFavorite(session.id);
   };
-  const sessionClick = (text: string) => {
-    console.log(`Clicked ${text}`);
-  };
+
+  // The speakers of the session, in the order the session lists them
+  const sessionSpeakers = (session.speakerNames ?? []).flatMap((name) =>
+    speakers.filter((speaker) => speaker.name === name),
+  );
+
+  // Opens the speaker in the tab the session was opened from, so going back returns to the session.
+  const speakerLink = (speaker: Speaker) =>
+    location.pathname.startsWith('/tabs/speakers')
+      ? `/tabs/speakers/${speaker.id}`
+      : `/tabs/schedule/speakers/${speaker.id}`;
 
   return (
     <IonPage id="session-detail-page">
-      <IonHeader>
+      <IonHeader translucent={true}>
         <IonToolbar>
           <IonButtons slot="start">
             <IonBackButton defaultHref="/tabs/schedule"></IonBackButton>
@@ -81,46 +98,78 @@ const SessionDetail: React.FC<SessionDetailProps> = ({
               )}
             </IonButton>
             <IonButton aria-label="Share" onClick={() => setShowShare(true)}>
-              <IonIcon slot="icon-only" icon={share}></IonIcon>
+              <IonIcon slot="icon-only" ios={shareOutline} md={shareSharp}></IonIcon>
             </IonButton>
           </IonButtons>
         </IonToolbar>
       </IonHeader>
-      <IonContent>
-        <div className="ion-padding">
+      <IonContent fullscreen={true} className="grouped">
+        <div className="session-header">
+          {session.categories.length > 0 && (
+            <div className="category-chips">
+              {session.categories.map((category) => (
+                <IonChip
+                  key={category}
+                  className="category-chip"
+                  style={{ '--category-color': categoryColor(category) } as React.CSSProperties}
+                >
+                  {category}
+                </IonChip>
+              ))}
+            </div>
+          )}
+          {session.categories.length === 0 && session.eventType && (
+            <div className="category-chips">
+              <IonChip className="event-badge">{session.eventType}</IonChip>
+            </div>
+          )}
           <h1>{session.name}</h1>
-          {session.tracks.map((track) => (
-            <span key={track} className={`session-track-${track.toLowerCase()}`}>
-              {track}
-            </span>
-          ))}
-          <p>{session.description}</p>
-          <IonText color="medium">
-            {formatDate(session.timeStart, timeZone)}
-            <br />
-            {formatTime(session.timeStart, timeZone, hour24)} &ndash; {formatTime(session.timeEnd, timeZone, hour24)}
-            <br />
-            {session.location}
-          </IonText>
         </div>
-        <IonList>
-          <IonItem onClick={() => sessionClick('watch')} button>
-            <IonLabel color="primary">Watch</IonLabel>
-          </IonItem>
-          <IonItem onClick={() => sessionClick('add to calendar')} button>
-            <IonLabel color="primary">Add to Calendar</IonLabel>
-          </IonItem>
-          <IonItem onClick={() => sessionClick('mark as unwatched')} button>
-            <IonLabel color="primary">Mark as Unwatched</IonLabel>
-          </IonItem>
-          <IonItem onClick={() => sessionClick('download video')} button>
-            <IonLabel color="primary">Download Video</IonLabel>
-            <IonIcon slot="end" color="primary" size="small" icon={cloudDownload}></IonIcon>
-          </IonItem>
-          <IonItem onClick={() => sessionClick('leave feedback')} button>
-            <IonLabel color="primary">Leave Feedback</IonLabel>
-          </IonItem>
-        </IonList>
+
+        <div className="session-info">
+          <div className="session-when">
+            <div className="date-tile" aria-hidden="true">
+              <span className="date-tile-month">{monthDay(session.timeStart, timeZone).month}</span>
+              <span className="date-tile-day">{monthDay(session.timeStart, timeZone).day}</span>
+            </div>
+            <div>
+              <p className="session-date">
+                {weekdayAndDate(session.timeStart, timeZone).weekday}
+                <span className="session-date-rest">{weekdayAndDate(session.timeStart, timeZone).rest}</span>
+              </p>
+              <p className="session-time">
+                {formatTime(session.timeStart, timeZone, hour24)} &ndash;{' '}
+                {formatTime(session.timeEnd, timeZone, hour24)}
+              </p>
+              <p className="session-duration">{formatDuration(session.timeStart, session.timeEnd)}</p>
+            </div>
+          </div>
+          <p className="session-location">
+            <IonIcon icon={locationOutline} aria-hidden="true" />
+            {session.location}
+          </p>
+        </div>
+
+        {session.description && <p className="description">{session.description}</p>}
+
+        {sessionSpeakers.length > 0 && (
+          <>
+            <IonListHeader className={ios ? 'group-header' : 'category-header'}>Speakers</IonListHeader>
+            <IonList inset={ios} lines={ios ? 'full' : 'inset'}>
+              {sessionSpeakers.map((speaker) => (
+                <IonItem key={speaker.id} routerLink={speakerLink(speaker)} detail={true}>
+                  <IonAvatar slot="start">
+                    <img src={speaker.profilePic} alt="" />
+                  </IonAvatar>
+                  <IonLabel>
+                    <h3>{speaker.name}</h3>
+                    <p>{speaker.title}</p>
+                  </IonLabel>
+                </IonItem>
+              ))}
+            </IonList>
+          </>
+        )}
       </IonContent>
       <IonActionSheet
         isOpen={showShare}
@@ -155,6 +204,7 @@ const SessionDetail: React.FC<SessionDetailProps> = ({
 const SessionDetailConnected = connect<OwnProps, StateProps, DispatchProps>({
   mapStateToProps: (state, ownProps) => ({
     session: selectors.getSession(state, ownProps),
+    speakers: selectors.getSpeakers(state),
     favoriteSessions: state.data.favorites,
     timeZone: selectors.getScheduleTimeZone(state),
     hour24: selectors.getHour24(state),

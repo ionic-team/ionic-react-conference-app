@@ -71,7 +71,7 @@ const Menu: React.FC<MenuProps> = ({ isAuthenticated, username, picture, menuEna
   const location = useLocation();
   const router = useIonRouter();
   const { requestLeave } = useLeaveGuard();
-  // The first and last conference days, for example "May 15–17, 2047"
+  // The first and last conference days, for example "October 14–16, 2047"
   const conferenceDates = conferenceDays.length
     ? formatDayRange(conferenceDays[0], conferenceDays[conferenceDays.length - 1])
     : '';

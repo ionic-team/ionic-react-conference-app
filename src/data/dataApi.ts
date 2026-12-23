@@ -2,6 +2,7 @@ import { Preferences as Storage } from '@capacitor/preferences';
 
 import type { Location } from '../models/Location';
 import type { Schedule } from '../models/Schedule';
+import { GENERAL_FILTER } from '../models/Schedule';
 import type { Speaker } from '../models/Speaker';
 
 import type { ConfState } from './sessions/conf.state';
@@ -21,7 +22,10 @@ const TIME_FORMAT = 'time_format';
 const TIME_FORMATS: TimeFormat[] = ['system', '12h', '24h'];
 
 export const getConfData = async (): Promise<
-  Pick<ConfState, 'schedule' | 'timeZone' | 'sessions' | 'locations' | 'speakers' | 'allTracks' | 'filteredTracks'>
+  Pick<
+    ConfState,
+    'schedule' | 'timeZone' | 'sessions' | 'locations' | 'speakers' | 'allCategories' | 'filteredCategories'
+  >
 > => {
   const response = await Promise.all([fetch(dataUrl), fetch(locationsUrl)]);
   const responseData = await response[0].json();
@@ -30,9 +34,9 @@ export const getConfData = async (): Promise<
   const sessions = schedule.flatMap((day) => day.groups.flatMap((group) => group.sessions));
   const speakers = responseData.speakers as Speaker[];
   const locations = (await response[1].json()) as Location[];
-  const allTracks = sessions
-    .reduce((all, session) => all.concat(session.tracks), [] as string[])
-    .filter((trackName, index, array) => array.indexOf(trackName) === index)
+  const allCategories = sessions
+    .reduce((all, session) => all.concat(session.categories), [] as string[])
+    .filter((categoryName, index, array) => array.indexOf(categoryName) === index)
     .sort();
 
   const data = {
@@ -41,8 +45,8 @@ export const getConfData = async (): Promise<
     sessions,
     locations,
     speakers,
-    allTracks,
-    filteredTracks: [...allTracks],
+    allCategories,
+    filteredCategories: [GENERAL_FILTER, ...allCategories],
   };
   return data;
 };

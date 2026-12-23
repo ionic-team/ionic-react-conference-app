@@ -12,7 +12,7 @@ import {
   setMenuEnabled,
   setFavoritesOnly,
   setSearchText,
-  updateFilteredTracks,
+  updateFilteredCategories,
 } from './sessions/sessions.actions';
 import { initialState, reducers } from './state';
 import { setData as setUserData, setLoading as setUserLoading } from './user/user.actions';
@@ -60,11 +60,11 @@ describe('sessions reducer', () => {
     expect(state.data.favorites).toEqual([3]);
   });
 
-  it('updates the filtered tracks and the search text', () => {
-    let state = reducers(makeState(), updateFilteredTracks(['Food']));
+  it('updates the filtered categories and the search text', () => {
+    let state = reducers(makeState(), updateFilteredCategories(['Tooling']));
     state = reducers(state, setSearchText('ionic'));
 
-    expect(state.data.filteredTracks).toEqual(['Food']);
+    expect(state.data.filteredCategories).toEqual(['Tooling']);
     expect(state.data.searchText).toBe('ionic');
   });
 
@@ -76,12 +76,12 @@ describe('sessions reducer', () => {
     expect(state.data.favoritesOnly).toBe(false);
   });
 
-  it('merges loaded conference data and tracks loading', () => {
+  it('sets the loading flag and merges loaded conference data', () => {
     let state = reducers(initialState, setConfLoading(true));
     expect(state.data.loading).toBe(true);
 
-    state = reducers(state, setConfData({ allTracks: ['Ionic'], filteredTracks: ['Ionic'] }));
-    expect(state.data.allTracks).toEqual(['Ionic']);
+    state = reducers(state, setConfData({ allCategories: ['Ionic'], filteredCategories: ['Ionic'] }));
+    expect(state.data.allCategories).toEqual(['Ionic']);
     expect(state.data.favorites).toEqual([]);
   });
 
