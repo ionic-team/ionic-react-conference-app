@@ -21,6 +21,9 @@ export const sessionsReducer = (state: ConfState, action: SessionsActions): Conf
         favorites: [...state.favorites.filter((x) => x !== action.sessionId)],
       };
     }
+    case 'clear-favorites': {
+      return { ...state, favorites: [] };
+    }
     case 'update-filtered-tracks': {
       return { ...state, filteredTracks: action.filteredTracks };
     }

@@ -9,6 +9,7 @@ import { formatTime } from '../util/scheduleTime';
 interface SessionListItemProps {
   session: Session;
   timeZone: string;
+  hour24: boolean;
   listType: 'all' | 'favorites';
   onAddFavorite: (id: number) => void;
   onRemoveFavorite: (id: number) => void;
@@ -23,6 +24,7 @@ const SessionListItem: React.FC<SessionListItemProps> = ({
   onShowAlert,
   session,
   timeZone,
+  hour24,
   listType,
 }) => {
   const [presentToast] = useIonToast();
@@ -79,8 +81,8 @@ const SessionListItem: React.FC<SessionListItemProps> = ({
         <IonLabel>
           <h3>{session.name}</h3>
           <p>
-            {formatTime(session.timeStart, timeZone)} &mdash;&nbsp;
-            {formatTime(session.timeEnd, timeZone)}:&nbsp;
+            {formatTime(session.timeStart, timeZone, hour24)} &mdash;&nbsp;
+            {formatTime(session.timeEnd, timeZone, hour24)}:&nbsp;
             {session.location}
           </p>
         </IonLabel>

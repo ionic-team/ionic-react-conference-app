@@ -36,6 +36,11 @@ export const removeFavorite = (sessionId: number) =>
     sessionId,
   }) as const;
 
+export const clearFavorites = () =>
+  ({
+    type: 'clear-favorites',
+  }) as const;
+
 export const updateFilteredTracks = (filteredTracks: string[]) =>
   ({
     type: 'update-filtered-tracks',
@@ -71,6 +76,7 @@ export type SessionsActions =
   | ActionType<typeof setData>
   | ActionType<typeof addFavorite>
   | ActionType<typeof removeFavorite>
+  | ActionType<typeof clearFavorites>
   | ActionType<typeof updateFilteredTracks>
   | ActionType<typeof setFavoritesOnly>
   | ActionType<typeof setSearchText>

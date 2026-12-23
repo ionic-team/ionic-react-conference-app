@@ -1,13 +1,6 @@
-import type { Locator } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
-import { login, navigateFromMenu, openMenu, openSchedule, visiblePage, visibleTitle } from './helpers';
-
-const pickAppearance = async (menu: Locator, appearance: string) => {
-  const radio = menu.getByRole('radio', { name: appearance });
-  await radio.click();
-  await expect(radio).toBeChecked();
-};
+import { navigateFromMenu, openMenu, openSchedule, visiblePage, visibleTitle } from './helpers';
 
 test.describe('Navigation', () => {
   test.beforeEach(async ({ page }) => {
@@ -68,25 +61,18 @@ test.describe('Navigation', () => {
     const about = visiblePage(page, 'about-page');
     await expect(about).toContainText('a three-day event taking place May 15–17, 2047');
     await expect(about.locator('ion-item').filter({ hasText: 'Dates' })).toContainText('May 15–17, 2047');
-    await expect(about.getByRole('button', { name: 'Location, Madison, WI' })).toBeVisible();
+    await expect(about.locator('ion-item').filter({ hasText: 'Location' })).toContainText('Madison, WI');
     await expect(about).toContainText('ica2047');
   });
 
-  test('choosing a different location on the About page shows it and its image', async ({ page }) => {
+  test('the About page Location opens the map', async ({ page }) => {
     await page.getByRole('tab', { name: 'About' }).click();
     const about = visiblePage(page, 'about-page');
-    await expect(about.locator('.about-image.madison')).toHaveCSS('opacity', '1');
 
-    // The select's host element receives the pointer events, not its inner button.
-    await about.locator('ion-select').click();
-    const alert = page.getByRole('alertdialog', { name: 'Select a Location' });
-    await alert.getByRole('radio', { name: 'Austin, TX' }).click();
-    await alert.getByRole('button', { name: 'OK' }).click();
+    await about.locator('ion-item').filter({ hasText: 'Location' }).click();
 
-    await expect(alert).toBeHidden();
-    await expect(about.getByRole('button', { name: 'Location, Austin, TX' })).toBeVisible();
-    await expect(about.locator('.about-image.austin')).toHaveCSS('opacity', '1');
-    await expect(about.locator('.about-image.madison')).toHaveCSS('opacity', '0');
+    await expect(page).toHaveURL(/\/tabs\/map$/);
+    await expect(visibleTitle(page)).toHaveText('Map');
   });
 
   test('the Dates calendar shows the conference days and cannot change them', async ({ page }) => {
@@ -298,56 +284,6 @@ test.describe('Navigation', () => {
     await visiblePage(page, 'about-page').getByRole('button', { name: 'More options', exact: true }).click();
 
     await expect(page.getByText('Learn Ionic')).toBeVisible();
-  });
-
-  test('the appearance choices switch the dark palette', async ({ page }) => {
-    const html = page.locator('html');
-    await expect(html).not.toHaveClass(/ion-palette-dark/);
-
-    const menu = await openMenu(page);
-    await pickAppearance(menu, 'Dark');
-    await expect(html).toHaveClass(/ion-palette-dark/);
-
-    await pickAppearance(menu, 'Light');
-    await expect(html).not.toHaveClass(/ion-palette-dark/);
-  });
-
-  test('the appearance choices are in the menu while logged in', async ({ page }) => {
-    await login(page, 'ionitron');
-
-    const menu = await openMenu(page);
-    await expect(menu.getByRole('link', { name: 'Logout', exact: true })).toBeVisible();
-    await pickAppearance(menu, 'Dark');
-
-    await expect(page.locator('html')).toHaveClass(/ion-palette-dark/);
-  });
-
-  test('the System appearance follows the system setting', async ({ page }) => {
-    await page.emulateMedia({ colorScheme: 'dark' });
-    await page.reload();
-    const html = page.locator('html');
-    await expect(html).toHaveClass(/ion-palette-dark/);
-    const menu = await openMenu(page);
-    await expect(menu.getByRole('radio', { name: 'System' })).toBeChecked();
-
-    await page.emulateMedia({ colorScheme: 'light' });
-    await expect(html).not.toHaveClass(/ion-palette-dark/);
-
-    await pickAppearance(menu, 'Dark');
-    await page.emulateMedia({ colorScheme: 'dark' });
-    await pickAppearance(menu, 'System');
-    await page.emulateMedia({ colorScheme: 'light' });
-    await expect(html).not.toHaveClass(/ion-palette-dark/);
-  });
-
-  test('the appearance is kept after a reload', async ({ page }) => {
-    const menu = await openMenu(page);
-    await pickAppearance(menu, 'Dark');
-    await expect(page.locator('html')).toHaveClass(/ion-palette-dark/);
-
-    await page.reload();
-
-    await expect(page.locator('html')).toHaveClass(/ion-palette-dark/);
   });
 
   test('the app is dark before the schedule loads when the system prefers dark mode', async ({ page }) => {

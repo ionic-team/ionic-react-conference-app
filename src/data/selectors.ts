@@ -14,6 +14,20 @@ const getFilteredTracks = (state: AppState) => state.data.filteredTracks;
 const getFavoriteIds = (state: AppState) => state.data.favorites;
 const getSearchText = (state: AppState) => state.data.searchText;
 
+// The time zone schedule times show in: the conference's, or the device's when the setting to use the conference one is off.
+export const getScheduleTimeZone = (state: AppState): string =>
+  state.settings.conferenceTimeZone ? state.data.timeZone : Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+// Whether the device shows times on a 24-hour clock.
+const deviceUses24Hour = (): boolean => {
+  const { hourCycle } = new Intl.DateTimeFormat(undefined, { hour: 'numeric' }).resolvedOptions();
+  return hourCycle === 'h23' || hourCycle === 'h24';
+};
+
+// Whether schedule times show on a 24-hour clock, following the device when the time format is System.
+export const getHour24 = (state: AppState): boolean =>
+  state.settings.timeFormat === 'system' ? deviceUses24Hour() : state.settings.timeFormat === '24h';
+
 const noSchedule: Schedule = { date: '', groups: [] };
 
 // The day the schedule shows, which is the first day until another is selected.

@@ -3,6 +3,7 @@ import { IonItemDivider, IonItemGroup, IonLabel, IonList, IonListHeader, IonAler
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 
 import { connect } from '../data/connect';
+import * as selectors from '../data/selectors';
 import { addFavorite, removeFavorite } from '../data/sessions/sessions.actions';
 import type { Schedule, Session } from '../models/Schedule';
 import { formatTime } from '../util/scheduleTime';
@@ -18,6 +19,7 @@ interface OwnProps {
 interface StateProps {
   favoriteSessions: number[];
   timeZone: string;
+  hour24: boolean;
 }
 
 interface DispatchProps {
@@ -32,6 +34,7 @@ const SessionList: React.FC<SessionListProps> = ({
   removeFavorite,
   favoriteSessions,
   timeZone,
+  hour24,
   hide,
   schedule,
   listType,
@@ -69,7 +72,7 @@ const SessionList: React.FC<SessionListProps> = ({
         {schedule.groups.map((group, index: number) => (
           <IonItemGroup key={`group-${index}`}>
             <IonItemDivider sticky>
-              <IonLabel>{formatTime(group.time, timeZone)}</IonLabel>
+              <IonLabel>{formatTime(group.time, timeZone, hour24)}</IonLabel>
             </IonItemDivider>
             {group.sessions.map((session: Session, sessionIndex: number) => (
               <SessionListItem
@@ -80,6 +83,7 @@ const SessionList: React.FC<SessionListProps> = ({
                 key={`group-${index}-${sessionIndex}`}
                 session={session}
                 timeZone={timeZone}
+                hour24={hour24}
                 listType={listType}
               />
             ))}
@@ -100,7 +104,8 @@ const SessionList: React.FC<SessionListProps> = ({
 export default connect<OwnProps, StateProps, DispatchProps>({
   mapStateToProps: (state) => ({
     favoriteSessions: state.data.favorites,
-    timeZone: state.data.timeZone,
+    timeZone: selectors.getScheduleTimeZone(state),
+    hour24: selectors.getHour24(state),
   }),
   mapDispatchToProps: {
     addFavorite,
