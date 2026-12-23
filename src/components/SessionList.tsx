@@ -6,6 +6,7 @@ import { connect } from '../data/connect';
 import * as selectors from '../data/selectors';
 import { addFavorite, removeFavorite } from '../data/sessions/sessions.actions';
 import type { Schedule, Session } from '../models/Schedule';
+import type { Speaker } from '../models/Speaker';
 import { formatTime } from '../util/scheduleTime';
 
 import SessionListItem from './SessionListItem';
@@ -18,6 +19,7 @@ interface OwnProps {
 
 interface StateProps {
   favoriteSessions: number[];
+  speakers: Speaker[];
   timeZone: string;
   hour24: boolean;
 }
@@ -33,6 +35,7 @@ const SessionList: React.FC<SessionListProps> = ({
   addFavorite,
   removeFavorite,
   favoriteSessions,
+  speakers,
   timeZone,
   hour24,
   hide,
@@ -58,6 +61,10 @@ const SessionList: React.FC<SessionListProps> = ({
     }
   }, [hide]);
 
+  // The speakers of a session, in the order the session lists them
+  const sessionSpeakers = (session: Session): Speaker[] =>
+    (session.speakerNames ?? []).flatMap((name) => speakers.filter((speaker) => speaker.name === name));
+
   if (schedule.groups.length === 0 && !hide) {
     return (
       <IonList>
@@ -68,7 +75,7 @@ const SessionList: React.FC<SessionListProps> = ({
 
   return (
     <>
-      <IonList ref={scheduleListRef} style={hide ? { display: 'none' } : {}}>
+      <IonList ref={scheduleListRef} className="session-list" lines="none" style={hide ? { display: 'none' } : {}}>
         {schedule.groups.map((group, index: number) => (
           <IonItemGroup key={`group-${index}`}>
             <IonItemDivider sticky>
@@ -82,6 +89,7 @@ const SessionList: React.FC<SessionListProps> = ({
                 onRemoveFavorite={removeFavorite}
                 key={`group-${index}-${sessionIndex}`}
                 session={session}
+                speakers={sessionSpeakers(session)}
                 timeZone={timeZone}
                 hour24={hour24}
                 listType={listType}
@@ -104,6 +112,7 @@ const SessionList: React.FC<SessionListProps> = ({
 export default connect<OwnProps, StateProps, DispatchProps>({
   mapStateToProps: (state) => ({
     favoriteSessions: state.data.favorites,
+    speakers: selectors.getSpeakers(state),
     timeZone: selectors.getScheduleTimeZone(state),
     hour24: selectors.getHour24(state),
   }),

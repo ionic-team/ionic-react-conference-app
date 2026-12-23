@@ -15,6 +15,24 @@
     --background-activated: var(--ion-background-color-step-250, #d9d9d9);
   }
 
+  ion-fab {
+    transition:
+      transform 200ms ease-out,
+      opacity 200ms ease-out;
+  }
+
+  ion-fab.fab-hidden {
+    transform: translateY(calc(100% + 16px + var(--ion-safe-area-bottom, 0px)));
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    ion-fab {
+      transition: none;
+    }
+  }
+
   .filtered-by {
     display: block;
     width: 100%;
@@ -38,6 +56,7 @@
     padding: 16px 16px 8px;
   }
 
+  // Material Design 2 outlined chips sit on the page surface rather than a gray fill
   .filter-chip {
     display: inline-flex;
     position: relative;
@@ -46,9 +65,9 @@
     height: 32px;
     padding: 0 12px;
     overflow: hidden;
-    border: 0;
+    border: 1px solid rgba(var(--ion-text-color-rgb, 0, 0, 0), 0.12);
     border-radius: 16px;
-    background: rgba(var(--ion-text-color-rgb, 0, 0, 0), 0.12);
+    background: transparent;
     color: rgba(var(--ion-text-color-rgb, 0, 0, 0), 0.87);
     font-family: inherit;
     font-size: 14px;
@@ -61,6 +80,7 @@
 
   .filter-chip-selected {
     padding-inline-start: 8px;
+    border-color: transparent;
     background: rgba(var(--ion-color-primary-rgb), 0.12);
     color: var(--ion-color-primary);
   }
@@ -69,44 +89,124 @@
     font-size: 16px;
   }
 
-  ion-item-sliding.track-ionic ion-label {
-    border-left: 2px solid var(--ion-color-primary);
-    padding-left: 10px;
+  // The day row shows a small weekday over a large day number
+  ion-segment-button {
+    min-height: 56px;
   }
-  ion-item-sliding.track-react ion-label {
-    border-left: 2px solid var(--ion-color-react);
-    padding-left: 10px;
+
+  ion-segment-button ion-label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.1;
   }
-  ion-item-sliding.track-communication ion-label {
-    border-left: 2px solid var(--ion-color-communication);
-    padding-left: 10px;
+
+  .day-weekday {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
   }
-  ion-item-sliding.track-tooling ion-label {
-    border-left: 2px solid var(--ion-color-tooling);
-    padding-left: 10px;
+
+  .day-number {
+    font-size: 20px;
+    font-weight: 700;
   }
-  ion-item-sliding.track-services ion-label {
-    border-left: 2px solid var(--ion-color-services);
-    padding-left: 10px;
+
+  .session-list {
+    // Leaves room below the last session for the share button and the bottom safe area
+    padding-bottom: calc(88px + var(--ion-safe-area-bottom, 0px));
+    background: transparent;
   }
-  ion-item-sliding.track-design ion-label {
-    border-left: 2px solid var(--ion-color-design);
-    padding-left: 10px;
+
+  // Bold time headers on the page background, which stick to the top while their sessions scroll
+  ion-item-divider {
+    --background: var(--ion-background-color, #fff);
+    --color: var(--ion-text-color, #000);
+    --padding-start: 16px;
+
+    min-height: 40px;
+    border: 0;
+    font-size: 15px;
+    font-weight: 700;
   }
-  ion-item-sliding.track-workshop ion-label {
-    border-left: 2px solid var(--ion-color-workshop);
-    padding-left: 10px;
+
+  // Ionic gives sliding items the full width, so let the margins narrow it instead
+  .session-card {
+    --session-card-background: var(--category-surface);
+
+    width: auto;
+    margin: 0 16px 10px;
+    border-radius: 10px;
+    box-shadow: var(--session-card-outline, none);
+    overflow: hidden;
   }
-  ion-item-sliding.track-food ion-label {
-    border-left: 2px solid var(--ion-color-food);
-    padding-left: 10px;
+
+  // Cards are filled with their category surface and marked by a leading accent in the category color where the theme shows one
+  .session-card ion-item {
+    --background: var(--session-card-background);
+    --padding-start: 16px;
+    --inner-padding-end: 12px;
+
+    border-inline-start: var(--session-card-accent-width) solid var(--category-color);
   }
-  ion-item-sliding.track-documentation ion-label {
-    border-left: 2px solid var(--ion-color-documentation);
-    padding-left: 10px;
+
+  // General events like meals have no category, so their cards use the General category colors
+  .session-card-general {
+    --category-color: var(--ion-color-general);
+    --category-surface: var(--ion-color-general-surface);
   }
-  ion-item-sliding.track-navigation ion-label {
-    border-left: 2px solid var(--ion-color-navigation);
-    padding-left: 10px;
+
+  .session-card ion-label {
+    margin: 14px 0;
+  }
+
+  .session-card h3 {
+    margin: 8px 0 2px;
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  // Secondary text uses a darker step than the iOS default so it stays readable on tinted cards
+  .session-card p {
+    color: var(--ion-text-color-step-400, #666666);
+
+    font-size: 14px;
+  }
+
+  .session-speakers {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    color: var(--ion-text-color-step-250, #404040);
+    font-size: 13px;
+  }
+
+  // Speaker photos overlap like a stack
+  .speaker-avatars {
+    display: flex;
+  }
+
+  .speaker-avatars ion-avatar {
+    width: 26px;
+    height: 26px;
+    border: 2px solid var(--session-card-background);
+  }
+
+  .speaker-avatars ion-avatar + ion-avatar {
+    margin-inline-start: -8px;
+  }
+}
+
+.ios #schedule-page ion-segment {
+  width: 100%;
+}
+
+// Material Design 2 cards are raised surfaces
+.md #schedule-page {
+  .session-card {
+    border-radius: 4px;
+    box-shadow: var(--session-card-shadow);
   }
 }
