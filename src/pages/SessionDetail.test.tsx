@@ -3,7 +3,7 @@ import { useContext } from 'react';
 import { describe, expect, it } from 'vitest';
 
 import { AppContext } from '../data/AppContext';
-import { ionicTooling, makeState } from '../testing/fixtures';
+import { ionicTooling, keynote, makeState } from '../testing/fixtures';
 import { renderWithState } from '../testing/render';
 
 import SessionDetail from './SessionDetail';
@@ -33,6 +33,21 @@ describe('SessionDetail', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Ionic Tooling');
     expect(screen.getByText('Tooling')).toBeInTheDocument();
     expect(screen.getByText(/9:45 am – 10:00 am/)).toHaveTextContent('Executive Ballroom');
+  });
+
+  it('shows the day of the session above its times', () => {
+    renderSession(String(ionicTooling.id));
+
+    expect(screen.getByText(/9:45 am – 10:00 am/).innerHTML).toMatch(
+      /^Wednesday, May 15<br>9:45 am – 10:00 am<br>Executive Ballroom$/,
+    );
+  });
+
+  it('shows a session from a later day', () => {
+    renderSession(String(keynote.id));
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Keynote: The Future of Ionic');
+    expect(screen.getByText(/9:00 am – 9:45 am/)).toHaveTextContent('Thursday, May 16');
   });
 
   it('favorites and unfavorites the session', () => {

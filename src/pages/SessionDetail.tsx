@@ -21,6 +21,7 @@ import { connect } from '../data/connect';
 import * as selectors from '../data/selectors';
 import { addFavorite, removeFavorite } from '../data/sessions/sessions.actions';
 import type { Session } from '../models/Schedule';
+import { formatDate, formatTime } from '../util/scheduleTime';
 import './SessionDetail.scss';
 
 interface OwnProps {
@@ -30,6 +31,7 @@ interface OwnProps {
 interface StateProps {
   session?: Session;
   favoriteSessions: number[];
+  timeZone: string;
 }
 
 interface DispatchProps {
@@ -39,7 +41,13 @@ interface DispatchProps {
 
 type SessionDetailProps = OwnProps & StateProps & DispatchProps;
 
-const SessionDetail: React.FC<SessionDetailProps> = ({ session, addFavorite, removeFavorite, favoriteSessions }) => {
+const SessionDetail: React.FC<SessionDetailProps> = ({
+  session,
+  addFavorite,
+  removeFavorite,
+  favoriteSessions,
+  timeZone,
+}) => {
   const [showShare, setShowShare] = useState(false);
 
   if (!session) {
@@ -86,7 +94,9 @@ const SessionDetail: React.FC<SessionDetailProps> = ({ session, addFavorite, rem
           ))}
           <p>{session.description}</p>
           <IonText color="medium">
-            {session.timeStart} &ndash; {session.timeEnd}
+            {formatDate(session.timeStart, timeZone)}
+            <br />
+            {formatTime(session.timeStart, timeZone)} &ndash; {formatTime(session.timeEnd, timeZone)}
             <br />
             {session.location}
           </IonText>
@@ -144,6 +154,7 @@ const SessionDetailConnected = connect<OwnProps, StateProps, DispatchProps>({
   mapStateToProps: (state, ownProps) => ({
     session: selectors.getSession(state, ownProps),
     favoriteSessions: state.data.favorites,
+    timeZone: state.data.timeZone,
   }),
   mapDispatchToProps: {
     addFavorite,

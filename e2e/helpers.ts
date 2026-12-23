@@ -29,6 +29,21 @@ export const visibleTitle = (page: Page): Locator => page.locator('ion-title').f
 export const sessionLink = (page: Page, name: string): Locator =>
   visiblePage(page, 'schedule-page').getByRole('link', { name: new RegExp(`^${escapeRegExp(name)} \\d`) });
 
+// The days in the schedule's day row. md shows the row in the main header and iOS in the collapsible header.
+export const dayButtons = (page: Page): Locator =>
+  visiblePage(page, 'schedule-page').locator('ion-segment-button').filter({ visible: true });
+
+/**
+ * A day in the schedule's day row, named by its full date such as "Thursday, May 16". The segment button's host
+ * receives the clicks, and its inner tab has the name.
+ */
+export const dayButton = (page: Page, name: string): Locator =>
+  dayButtons(page).filter({ has: page.getByRole('tab', { name, exact: true }) });
+
+// Whether a day in the day row is the selected one.
+export const daySelected = (page: Page, name: string): Locator =>
+  visiblePage(page, 'schedule-page').getByRole('tab', { name, exact: true }).filter({ visible: true });
+
 export const searchButton = (page: Page): Locator =>
   visiblePage(page, 'schedule-page').getByRole('button', { name: 'Search', exact: true });
 

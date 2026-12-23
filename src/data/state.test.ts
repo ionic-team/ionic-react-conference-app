@@ -24,7 +24,7 @@ describe('initialState', () => {
       isLoggedin: false,
       loading: false,
     });
-    expect(initialState.data.schedule.groups).toEqual([]);
+    expect(initialState.data.schedule).toEqual([]);
     expect(initialState.data.favorites).toEqual([]);
     expect(initialState.data.menuEnabled).toBe(true);
   });

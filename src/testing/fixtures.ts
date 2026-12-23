@@ -6,9 +6,13 @@ import type { Speaker } from '../models/Speaker';
 // The data files store ids as strings, which is what the route params are matched against.
 const id = (value: string) => value as unknown as number;
 
+// A date-time on the first conference day, in the conference time zone, from a 24-hour clock time such as "09:15".
+export const wed = (time: string): string => `2047-05-15T${time}:00-05:00`;
+const thu = (time: string): string => `2047-05-16T${time}:00-05:00`;
+
 export const makeSession = (overrides: Partial<Session> & Pick<Session, 'id' | 'name'>): Session => ({
-  timeStart: '9:00 am',
-  timeEnd: '9:30 am',
+  timeStart: wed('09:00'),
+  timeEnd: wed('09:30'),
   location: 'Hall 1',
   description: `About ${overrides.name}`,
   speakerNames: [],
@@ -19,16 +23,16 @@ export const makeSession = (overrides: Partial<Session> & Pick<Session, 'id' | '
 export const breakfast = makeSession({
   id: id('1'),
   name: 'Breakfast',
-  timeStart: '8:00 am',
-  timeEnd: '9:00 am',
+  timeStart: wed('08:00'),
+  timeEnd: wed('09:00'),
   location: 'Dining Hall',
   tracks: ['Food'],
 });
 export const ionicTooling = makeSession({
   id: id('2'),
   name: 'Ionic Tooling',
-  timeStart: '9:45 am',
-  timeEnd: '10:00 am',
+  timeStart: wed('09:45'),
+  timeEnd: wed('10:00'),
   location: 'Executive Ballroom',
   tracks: ['Tooling'],
   speakerNames: ['Rachel Rabbit'],
@@ -36,8 +40,8 @@ export const ionicTooling = makeSession({
 export const gettingStarted = makeSession({
   id: id('3'),
   name: 'Getting Started with Ionic',
-  timeStart: '9:15 am',
-  timeEnd: '9:45 am',
+  timeStart: wed('09:15'),
+  timeEnd: wed('09:45'),
   location: 'Hall 2',
   tracks: ['Ionic'],
   speakerNames: ['Ted Turtle'],
@@ -45,8 +49,8 @@ export const gettingStarted = makeSession({
 export const reactSession = makeSession({
   id: id('4'),
   name: "What's New in React",
-  timeStart: '1:00 pm',
-  timeEnd: '1:30 pm',
+  timeStart: wed('13:00'),
+  timeEnd: wed('13:30'),
   location: 'Hall 3',
   tracks: ['React'],
   speakerNames: ['Rachel Rabbit', 'Ted Turtle'],
@@ -54,10 +58,20 @@ export const reactSession = makeSession({
 export const lunch = makeSession({
   id: id('5'),
   name: 'Lunch',
-  timeStart: '12:00 pm',
-  timeEnd: '1:00 pm',
+  timeStart: wed('12:00'),
+  timeEnd: wed('13:00'),
   location: 'Dining Hall',
   tracks: ['Food'],
+});
+
+export const keynote = makeSession({
+  id: id('6'),
+  name: 'Keynote: The Future of Ionic',
+  timeStart: thu('09:00'),
+  timeEnd: thu('09:45'),
+  location: 'Grand Ballroom A',
+  tracks: ['Ionic'],
+  speakerNames: ['Ted Turtle'],
 });
 
 export const makeSpeaker = (overrides: Partial<Speaker> & Pick<Speaker, 'id' | 'name'>): Speaker => ({
@@ -75,11 +89,11 @@ export const makeSpeaker = (overrides: Partial<Speaker> & Pick<Speaker, 'id' | '
 export const rachel = makeSpeaker({ id: id('1'), name: 'Rachel Rabbit' });
 export const ted = makeSpeaker({ id: id('2'), name: 'Ted Turtle' });
 
-export const sessions = [breakfast, ionicTooling, gettingStarted, reactSession, lunch];
+export const sessions = [breakfast, ionicTooling, gettingStarted, reactSession, lunch, keynote];
 
 /**
- * App state with a small conference loaded. The groups are deliberately out of time order, and so are the
- * sessions in the 9:00 am group, like the real data.
+ * App state with a small two-day conference loaded. The first day's groups are deliberately out of time order, and so
+ * are the sessions in its 9:00 am group, like the real data.
  */
 export const makeState = ({
   data,
@@ -88,15 +102,19 @@ export const makeState = ({
   ...initialState,
   data: {
     ...initialState.data,
-    schedule: {
-      date: '2047-05-17',
-      groups: [
-        { time: '1:00 pm', sessions: [reactSession] },
-        { time: '8:00 am', sessions: [breakfast] },
-        { time: '12:00 pm', sessions: [lunch] },
-        { time: '9:00 am', sessions: [ionicTooling, gettingStarted] },
-      ],
-    },
+    schedule: [
+      {
+        date: '2047-05-15',
+        groups: [
+          { time: wed('13:00'), sessions: [reactSession] },
+          { time: wed('08:00'), sessions: [breakfast] },
+          { time: wed('12:00'), sessions: [lunch] },
+          { time: wed('09:00'), sessions: [ionicTooling, gettingStarted] },
+        ],
+      },
+      { date: '2047-05-16', groups: [{ time: thu('09:00'), sessions: [keynote] }] },
+    ],
+    timeZone: 'America/Chicago',
     sessions,
     speakers: [rachel, ted],
     allTracks: ['Food', 'Ionic', 'React', 'Tooling'],
