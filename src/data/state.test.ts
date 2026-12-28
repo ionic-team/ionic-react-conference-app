@@ -5,6 +5,7 @@ import { makeState } from '../testing/fixtures';
 import { setLocations } from './locations/locations.actions';
 import {
   addFavorite,
+  clearFavorites,
   removeFavorite,
   setData as setConfData,
   setLoading as setConfLoading,
@@ -20,7 +21,6 @@ describe('initialState', () => {
   it('starts logged out, before the tutorial, with no conference data', () => {
     expect(initialState.user).toEqual({
       hasSeenTutorial: false,
-      appearance: 'system',
       isLoggedin: false,
       loading: false,
     });
@@ -46,6 +46,12 @@ describe('sessions reducer', () => {
 
     expect(next.data.favorites).toEqual([4]);
     expect(next.data).toBe(state.data);
+  });
+
+  it('clears every favorite', () => {
+    const state = reducers(makeState({ data: { favorites: [4, 2] } }), clearFavorites());
+
+    expect(state.data.favorites).toEqual([]);
   });
 
   it('removes every copy of a favorite', () => {
@@ -100,8 +106,6 @@ describe('user reducer', () => {
 
     state = reducers(state, { type: 'set-has-seen-tutorial', hasSeenTutorial: false });
     expect(state.user.hasSeenTutorial).toBe(false);
-
-    expect(reducers(state, { type: 'set-appearance', appearance: 'dark' }).user.appearance).toBe('dark');
   });
 });
 

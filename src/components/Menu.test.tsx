@@ -81,6 +81,20 @@ describe('Menu', () => {
     expect(screen.queryByText('Signup')).not.toBeInTheDocument();
   });
 
+  it('shows Settings when logged out', async () => {
+    renderWithState(<Menu />, { state: makeState({ user: { isLoggedin: false } }) });
+
+    expect(await screen.findByText('Login')).toBeInTheDocument();
+    expect(screen.getByText('Settings')).toBeInTheDocument();
+  });
+
+  it('shows Settings when logged in', async () => {
+    renderWithState(<Menu />, { state: makeState({ user: { isLoggedin: true, username: 'ionitron' } }) });
+
+    expect(await screen.findByText('Logout')).toBeInTheDocument();
+    expect(screen.getByText('Settings')).toBeInTheDocument();
+  });
+
   it('Logout logs out and opens the schedule', async () => {
     const push = vi.fn();
     renderWithState(

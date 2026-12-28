@@ -47,12 +47,14 @@ import { AppContextProvider } from './data/AppContextProvider';
 import { LeaveGuardProvider } from './data/LeaveGuardProvider';
 import { connect } from './data/connect';
 import { loadConfData } from './data/sessions/sessions.actions';
+import { loadSettings } from './data/settings/settings.actions';
+import type { Appearance } from './data/settings/settings.state';
 import { setIsLoggedIn, setUsername, loadUserData } from './data/user/user.actions';
-import type { Appearance } from './data/user/user.state';
 import type { Schedule } from './models/Schedule';
 import Account from './pages/Account';
 import Login from './pages/Login';
 import MainTabs from './pages/MainTabs';
+import Settings from './pages/Settings';
 import Signup from './pages/Signup';
 import Support from './pages/Support';
 import Tutorial from './pages/Tutorial';
@@ -78,6 +80,7 @@ interface StateProps {
 interface DispatchProps {
   loadConfData: typeof loadConfData;
   loadUserData: typeof loadUserData;
+  loadSettings: typeof loadSettings;
   setIsLoggedIn: typeof setIsLoggedIn;
   setUsername: typeof setUsername;
 }
@@ -91,6 +94,7 @@ const IonicApp: React.FC<IonicAppProps> = ({
   setUsername,
   loadConfData,
   loadUserData,
+  loadSettings,
 }) => {
   const systemDarkMode = useSystemDarkMode();
   const darkMode = appearance === 'dark' || (appearance === 'system' && systemDarkMode);
@@ -101,6 +105,7 @@ const IonicApp: React.FC<IonicAppProps> = ({
 
   useEffect(() => {
     loadUserData();
+    loadSettings();
     loadConfData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -129,6 +134,7 @@ const IonicApp: React.FC<IonicAppProps> = ({
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
             <Route path="/support" element={<Support />} />
+            <Route path="/settings" element={<Settings />} />
             <Route path="/tutorial" element={<Tutorial />} />
             <Route
               path="/logout"
@@ -146,12 +152,13 @@ export default App;
 
 const IonicAppConnected = connect<{}, StateProps, DispatchProps>({
   mapStateToProps: (state) => ({
-    appearance: state.user.appearance,
+    appearance: state.settings.appearance,
     schedule: state.data.schedule,
   }),
   mapDispatchToProps: {
     loadConfData,
     loadUserData,
+    loadSettings,
     setIsLoggedIn,
     setUsername,
   },

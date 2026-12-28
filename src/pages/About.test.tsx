@@ -24,4 +24,11 @@ describe('About', () => {
 
     expect(item(container, 'Wifi network')).toHaveTextContent('ica2047');
   });
+
+  it('shows Madison as the location, without a choice of locations', () => {
+    const { container } = renderWithState(<About />, { state: makeState() });
+
+    expect(item(container, 'Location')).toHaveTextContent('Madison, WI');
+    expect(container.querySelector('ion-select')).toBeNull();
+  });
 });

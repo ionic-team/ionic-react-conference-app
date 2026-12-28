@@ -98,7 +98,12 @@ export const sessions = [breakfast, ionicTooling, gettingStarted, reactSession, 
 export const makeState = ({
   data,
   user,
-}: { data?: Partial<AppState['data']>; user?: Partial<AppState['user']> } = {}): AppState => ({
+  settings,
+}: {
+  data?: Partial<AppState['data']>;
+  user?: Partial<AppState['user']>;
+  settings?: Partial<AppState['settings']>;
+} = {}): AppState => ({
   ...initialState,
   data: {
     ...initialState.data,
@@ -122,4 +127,5 @@ export const makeState = ({
     ...data,
   },
   user: { ...initialState.user, hasSeenTutorial: true, ...user },
+  settings: { ...initialState.settings, ...settings },
 });

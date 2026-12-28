@@ -32,6 +32,7 @@ interface StateProps {
   session?: Session;
   favoriteSessions: number[];
   timeZone: string;
+  hour24: boolean;
 }
 
 interface DispatchProps {
@@ -47,6 +48,7 @@ const SessionDetail: React.FC<SessionDetailProps> = ({
   removeFavorite,
   favoriteSessions,
   timeZone,
+  hour24,
 }) => {
   const [showShare, setShowShare] = useState(false);
 
@@ -96,7 +98,7 @@ const SessionDetail: React.FC<SessionDetailProps> = ({
           <IonText color="medium">
             {formatDate(session.timeStart, timeZone)}
             <br />
-            {formatTime(session.timeStart, timeZone)} &ndash; {formatTime(session.timeEnd, timeZone)}
+            {formatTime(session.timeStart, timeZone, hour24)} &ndash; {formatTime(session.timeEnd, timeZone, hour24)}
             <br />
             {session.location}
           </IonText>
@@ -154,7 +156,8 @@ const SessionDetailConnected = connect<OwnProps, StateProps, DispatchProps>({
   mapStateToProps: (state, ownProps) => ({
     session: selectors.getSession(state, ownProps),
     favoriteSessions: state.data.favorites,
-    timeZone: state.data.timeZone,
+    timeZone: selectors.getScheduleTimeZone(state),
+    hour24: selectors.getHour24(state),
   }),
   mapDispatchToProps: {
     addFavorite,

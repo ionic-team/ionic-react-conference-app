@@ -1,6 +1,6 @@
 import { setupIonicReact } from '@ionic/react';
 import { fireEvent, screen, within } from '@testing-library/react';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { ionicTooling, makeState, reactSession } from '../testing/fixtures';
 import { renderWithState } from '../testing/render';
@@ -39,6 +39,36 @@ describe('SchedulePage', () => {
       "What's New in React",
     ]);
     expect(within(all).getByText(/9:45 am — 10:00 am: Executive Ballroom/)).toBeInTheDocument();
+  });
+
+  it('shows times in the device time zone when the conference time zone is turned off', () => {
+    vi.spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions').mockReturnValue({
+      timeZone: 'America/New_York',
+    } as Intl.ResolvedDateTimeFormatOptions);
+    onTestFinished(() => {
+      vi.restoreAllMocks();
+    });
+
+    const { container } = renderWithState(<SchedulePage />, {
+      state: makeState({ settings: { conferenceTimeZone: false } }),
+    });
+    const { all } = lists(container);
+
+    expect(groupTimes(all)).toEqual(['9:00 am', '10:00 am', '1:00 pm', '2:00 pm']);
+    expect(within(all).getByText(/10:45 am — 11:00 am: Executive Ballroom/)).toBeInTheDocument();
+    // The days stay the conference days.
+    expect(Array.from(daySegments(container)[0].querySelectorAll('ion-segment-button'), (b) => b.textContent)).toEqual([
+      'Wed 15',
+      'Thu 16',
+    ]);
+  });
+
+  it('shows times on a 24-hour clock when that time format is picked', () => {
+    const { container } = renderWithState(<SchedulePage />, { state: makeState({ settings: { timeFormat: '24h' } }) });
+    const { all } = lists(container);
+
+    expect(groupTimes(all)).toEqual(['08:00', '09:00', '12:00', '13:00']);
+    expect(within(all).getByText(/09:45 — 10:00: Executive Ballroom/)).toBeInTheDocument();
   });
 
   describe('day row', () => {
