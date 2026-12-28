@@ -165,7 +165,7 @@ test.describe('Conference time zone', () => {
 
   test('the schedule shows conference times until the setting is turned off', async ({ page }) => {
     await expect(sessionLink(page, 'Getting Started with Ionic')).toHaveAccessibleName(
-      'Getting Started with Ionic 9:30 am — 9:45 am: Hall 2',
+      /Getting Started with Ionic 10:00 am – 10:45 am · Lecture Hall/,
     );
 
     await openSettings(page);
@@ -174,10 +174,10 @@ test.describe('Conference time zone', () => {
     await navigateFromMenu(page, 'Schedule');
 
     await expect(sessionLink(page, 'Getting Started with Ionic')).toHaveAccessibleName(
-      'Getting Started with Ionic 10:30 am — 10:45 am: Hall 2',
+      /Getting Started with Ionic 11:00 am – 11:45 am · Lecture Hall/,
     );
     await expect(
-      visiblePage(page, 'schedule-page').getByRole('group').filter({ hasText: '10:15 am' }).first(),
+      visiblePage(page, 'schedule-page').getByRole('group').filter({ hasText: '12:00 pm' }).first(),
     ).toBeVisible();
   });
 
@@ -186,9 +186,9 @@ test.describe('Conference time zone', () => {
     await conferenceTimeZone(page).click();
     await expect(conferenceTimeZone(page)).not.toBeChecked();
 
-    await page.goto('/tabs/schedule/2');
+    await page.goto('/tabs/schedule/6');
 
-    await expect(visiblePage(page, 'session-detail-page')).toContainText('10:30 am – 10:45 am');
+    await expect(visiblePage(page, 'session-detail-page')).toContainText('11:00 am – 11:45 am');
   });
 
   test('the time zone setting is kept after a reload', async ({ page }) => {
@@ -201,7 +201,7 @@ test.describe('Conference time zone', () => {
     await expect(conferenceTimeZone(page)).not.toBeChecked();
     await navigateFromMenu(page, 'Schedule');
     await expect(sessionLink(page, 'Getting Started with Ionic')).toHaveAccessibleName(
-      'Getting Started with Ionic 10:30 am — 10:45 am: Hall 2',
+      /Getting Started with Ionic 11:00 am – 11:45 am · Lecture Hall/,
     );
   });
 });
@@ -213,7 +213,7 @@ test.describe('Time format', () => {
 
   test('the System time format follows the device clock', async ({ page }) => {
     await expect(sessionLink(page, 'Getting Started with Ionic')).toHaveAccessibleName(
-      'Getting Started with Ionic 9:30 am — 9:45 am: Hall 2',
+      /Getting Started with Ionic 10:00 am – 10:45 am · Lecture Hall/,
     );
   });
 
@@ -223,14 +223,14 @@ test.describe('Time format', () => {
     await navigateFromMenu(page, 'Schedule');
 
     await expect(sessionLink(page, 'Getting Started with Ionic')).toHaveAccessibleName(
-      'Getting Started with Ionic 09:30 — 09:45: Hall 2',
+      /Getting Started with Ionic 10:00 – 10:45 · Lecture Hall/,
     );
     await expect(
-      visiblePage(page, 'schedule-page').getByRole('group').filter({ hasText: '09:15' }).first(),
+      visiblePage(page, 'schedule-page').getByRole('group').filter({ hasText: '13:30' }).first(),
     ).toBeVisible();
 
-    await page.goto('/tabs/schedule/2');
-    await expect(visiblePage(page, 'session-detail-page')).toContainText('09:30 – 09:45');
+    await page.goto('/tabs/schedule/6');
+    await expect(visiblePage(page, 'session-detail-page')).toContainText('10:00 – 10:45');
   });
 
   test('the time format is kept after a reload', async ({ page }) => {
@@ -254,7 +254,7 @@ test.describe('Time format on a device with a 24-hour clock', () => {
     await openSchedule(page);
 
     await expect(sessionLink(page, 'Getting Started with Ionic')).toHaveAccessibleName(
-      'Getting Started with Ionic 09:30 — 09:45: Hall 2',
+      /Getting Started with Ionic 10:00 – 10:45 · Lecture Hall/,
     );
   });
 });

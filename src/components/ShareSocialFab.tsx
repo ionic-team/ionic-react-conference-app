@@ -1,8 +1,13 @@
 import { IonLoading, IonFab, IonFabButton, IonIcon, IonFabList } from '@ionic/react';
-import { shareSocial, logoVimeo, logoInstagram, logoTwitter, logoFacebook } from 'ionicons/icons';
-import React, { useState } from 'react';
+import { shareSocial, logoVimeo, logoInstagram, logoX, logoFacebook } from 'ionicons/icons';
+import React, { useEffect, useRef, useState } from 'react';
 
-const ShareSocialFab: React.FC = () => {
+interface ShareSocialFabProps {
+  hidden?: boolean;
+}
+
+const ShareSocialFab: React.FC<ShareSocialFabProps> = ({ hidden = false }) => {
+  const fabRef = useRef<HTMLIonFabElement>(null);
   const [loadingMessage, setLoadingMessage] = useState('');
   const [showLoading, setShowLoading] = useState(false);
 
@@ -10,6 +15,13 @@ const ShareSocialFab: React.FC = () => {
     setLoadingMessage(`Posting to ${network}`);
     setShowLoading(true);
   };
+
+  // Scrolling the button away also closes its list of networks
+  useEffect(() => {
+    if (hidden) {
+      fabRef.current?.close();
+    }
+  }, [hidden]);
 
   return (
     <>
@@ -20,7 +32,13 @@ const ShareSocialFab: React.FC = () => {
         spinner="crescent"
         onDidDismiss={() => setShowLoading(false)}
       />
-      <IonFab slot="fixed" vertical="bottom" horizontal="end">
+      <IonFab
+        ref={fabRef}
+        slot="fixed"
+        vertical="bottom"
+        horizontal="end"
+        className={hidden ? 'fab-hidden' : undefined}
+      >
         <IonFabButton aria-label="Share">
           <IonIcon icon={shareSocial} />
         </IonFabButton>
@@ -31,8 +49,8 @@ const ShareSocialFab: React.FC = () => {
           <IonFabButton color="instagram" aria-label="Instagram" onClick={() => openSocial('Instagram')}>
             <IonIcon icon={logoInstagram} />
           </IonFabButton>
-          <IonFabButton color="twitter" aria-label="Twitter" onClick={() => openSocial('Twitter')}>
-            <IonIcon icon={logoTwitter} />
+          <IonFabButton color="x" aria-label="X" onClick={() => openSocial('X')}>
+            <IonIcon icon={logoX} />
           </IonFabButton>
           <IonFabButton color="facebook" aria-label="Facebook" onClick={() => openSocial('Facebook')}>
             <IonIcon icon={logoFacebook} />

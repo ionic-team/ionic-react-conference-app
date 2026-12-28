@@ -1,6 +1,12 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect } from '@playwright/test';
 
+// The conference categories, which label each session card before its name
+const CATEGORIES = ['Ionic', 'Angular', 'React', 'Vue', 'Design', 'Tooling', 'Community'];
+// General events show an event badge, such as Break, instead of a category
+const EVENT_TYPES = ['Registration', 'Food & Drink', 'Break', 'Conference Event', 'Social Event'];
+const CARD_LABELS = [...CATEGORIES, ...EVENT_TYPES].map(escapeRegExp).join('|');
+
 // The app renders nothing until it has fetched the conference data, which can be slow on CI runners.
 export const APP_LOAD_TIMEOUT = 15_000;
 
@@ -11,7 +17,7 @@ export const openSchedule = async (page: Page): Promise<void> => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Skip' }).click({ timeout: APP_LOAD_TIMEOUT });
   await expect(page).toHaveURL(/\/tabs\/schedule$/);
-  await expect(sessionLink(page, 'Breakfast')).toBeVisible();
+  await expect(sessionLink(page, 'Registration and Badge Pickup')).toBeVisible();
 };
 
 // Ionic picks the mode from the device and sets it on the document.
@@ -25,16 +31,19 @@ export const visiblePage = (page: Page, id: string): Locator => page.locator(`#$
 
 export const visibleTitle = (page: Page): Locator => page.locator('ion-title').filter({ visible: true }).first();
 
-// A session in the schedule list. Its accessible name starts with the session name, followed by its time and room.
+// A session in the schedule list. Its accessible name is its category chips or general event badge, if any, then its
+// name, time and room.
 export const sessionLink = (page: Page, name: string): Locator =>
-  visiblePage(page, 'schedule-page').getByRole('link', { name: new RegExp(`^${escapeRegExp(name)} \\d`) });
+  visiblePage(page, 'schedule-page').getByRole('link', {
+    name: new RegExp(`^(?:(?:${CARD_LABELS}) )*${escapeRegExp(name)} \\d`),
+  });
 
 // The days in the schedule's day row. md shows the row in the main header and iOS in the collapsible header.
 export const dayButtons = (page: Page): Locator =>
   visiblePage(page, 'schedule-page').locator('ion-segment-button').filter({ visible: true });
 
 /**
- * A day in the schedule's day row, named by its full date such as "Thursday, May 16". The segment button's host
+ * A day in the schedule's day row, named by its full date such as "Tuesday, October 15". The segment button's host
  * receives the clicks, and its inner tab has the name.
  */
 export const dayButton = (page: Page, name: string): Locator =>

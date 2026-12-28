@@ -29,8 +29,21 @@ import { connect } from '../data/connect';
 import * as selectors from '../data/selectors';
 import { setFavoritesOnly, setSearchText, setSelectedDate } from '../data/sessions/sessions.actions';
 import type { Schedule } from '../models/Schedule';
-import { formatDayLong, formatDayShort } from '../util/scheduleTime';
+import { GENERAL_FILTER } from '../models/Schedule';
+import { dayParts, formatDayLong } from '../util/scheduleTime';
 import './SchedulePage.scss';
+
+// The Categories chip text, such as "Design" or "3 of 7 Categories", noting when General events are hidden too
+const summarizeCategories = (allCategories: string[], shownCategories: string[], generalShown: boolean): string => {
+  const label =
+    shownCategories.length === 1
+      ? shownCategories[0]
+      : `${shownCategories.length} of ${allCategories.length} Categories`;
+  if (generalShown) {
+    return label;
+  }
+  return shownCategories.length === allCategories.length ? 'No General' : `${label}, No General`;
+};
 
 interface OwnProps {}
 
@@ -40,8 +53,8 @@ interface StateProps {
   schedule: Schedule;
   favoritesSchedule: Schedule;
   favoritesOnly: boolean;
-  allTracks: string[];
-  filteredTracks: string[];
+  allCategories: string[];
+  filteredCategories: string[];
   mode: 'ios' | 'md';
 }
 
@@ -58,8 +71,8 @@ const SchedulePage: React.FC<SchedulePageProps> = ({
   selectedDate,
   favoritesSchedule,
   favoritesOnly,
-  allTracks,
-  filteredTracks,
+  allCategories,
+  filteredCategories,
   schedule,
   setSearchText,
   setFavoritesOnly,
@@ -73,13 +86,32 @@ const SchedulePage: React.FC<SchedulePageProps> = ({
   const [showCompleteToast, setShowCompleteToast] = useState(false);
 
   const [pageElement, setPageElement] = useState<HTMLElement | null>(null);
+  // The share button slides away while scrolling down so it does not cover the sessions
+  const [fabHidden, setFabHidden] = useState(false);
+  const lastScrollTop = useRef(0);
 
   const ios = mode === 'ios';
 
-  const tracksFiltered = filteredTracks.length < allTracks.length;
-  const trackSummary =
-    filteredTracks.length === 1 ? filteredTracks[0] : `${filteredTracks.length} of ${allTracks.length} Tracks`;
-  const filterSummary = [favoritesOnly && 'Favorites', tracksFiltered && trackSummary].filter(Boolean).join(', ');
+  const shownCategories = allCategories.filter((category) => filteredCategories.includes(category));
+  const generalShown = filteredCategories.includes(GENERAL_FILTER);
+  const categoriesFiltered = shownCategories.length < allCategories.length || !generalShown;
+  const categorySummary = summarizeCategories(allCategories, shownCategories, generalShown);
+  const filterSummary = [favoritesOnly && 'Favorites', categoriesFiltered && categorySummary]
+    .filter(Boolean)
+    .join(', ');
+
+  const onScroll = async (scrollTop: number) => {
+    const delta = scrollTop - lastScrollTop.current;
+    // Ignore small movements so the button does not flicker
+    if (Math.abs(delta) < 8) {
+      return;
+    }
+    lastScrollTop.current = scrollTop;
+    // At the end of the list there is room for the button below the last session, so it comes back
+    const scrollElement = await contentRef.current?.getScrollElement();
+    const atEnd = !!scrollElement && scrollElement.scrollHeight - scrollElement.clientHeight - scrollTop < 24;
+    setFabHidden(delta > 0 && scrollTop > 56 && !atEnd);
+  };
 
   const doRefresh = () => {
     setTimeout(() => {
@@ -99,7 +131,10 @@ const SchedulePage: React.FC<SchedulePageProps> = ({
       <IonSegment value={selectedDate} onIonChange={(e) => selectDay(String(e.detail.value))}>
         {days.map((day) => (
           <IonSegmentButton key={day.date} value={day.date} aria-label={formatDayLong(day.date)}>
-            <IonLabel>{formatDayShort(day.date)}</IonLabel>
+            <IonLabel>
+              <span className="day-weekday">{dayParts(day.date).weekday}</span>
+              <span className="day-number">{dayParts(day.date).day}</span>
+            </IonLabel>
           </IonSegmentButton>
         ))}
       </IonSegment>
@@ -145,7 +180,12 @@ const SchedulePage: React.FC<SchedulePageProps> = ({
         {!ios && dayRow}
       </IonHeader>
 
-      <IonContent ref={contentRef} fullscreen={true}>
+      <IonContent
+        ref={contentRef}
+        fullscreen={true}
+        scrollEvents={true}
+        onIonScroll={(e) => onScroll(e.detail.scrollTop)}
+      >
         <IonHeader collapse="condense">
           <IonToolbar>
             <IonTitle size="large">Schedule</IonTitle>
@@ -187,12 +227,12 @@ const SchedulePage: React.FC<SchedulePageProps> = ({
               <IonRippleEffect />
             </button>
             <button
-              className={`filter-chip ion-activatable${tracksFiltered ? ' filter-chip-selected' : ''}`}
+              className={`filter-chip ion-activatable${categoriesFiltered ? ' filter-chip-selected' : ''}`}
               aria-haspopup="dialog"
               onClick={() => setShowFilterModal(true)}
             >
-              {tracksFiltered && <IonIcon icon={checkmark} aria-hidden="true" />}
-              {tracksFiltered ? trackSummary : 'Tracks'}
+              {categoriesFiltered && <IonIcon icon={checkmark} aria-hidden="true" />}
+              {categoriesFiltered ? categorySummary : 'Categories'}
               <IonIcon icon={caretDown} aria-hidden="true" />
               <IonRippleEffect />
             </button>
@@ -211,7 +251,7 @@ const SchedulePage: React.FC<SchedulePageProps> = ({
         <SessionListFilter onDismissModal={() => setShowFilterModal(false)} />
       </IonModal>
 
-      <ShareSocialFab />
+      <ShareSocialFab hidden={fabHidden} />
     </IonPage>
   );
 };
@@ -223,8 +263,8 @@ export default connect<OwnProps, StateProps, DispatchProps>({
     schedule: selectors.getSearchedSchedule(state),
     favoritesSchedule: selectors.getGroupedFavorites(state),
     favoritesOnly: state.data.favoritesOnly,
-    allTracks: state.data.allTracks,
-    filteredTracks: state.data.filteredTracks,
+    allCategories: state.data.allCategories,
+    filteredCategories: state.data.filteredCategories,
     mode: getConfig()!.get('mode'),
   }),
   mapDispatchToProps: {

@@ -14,90 +14,72 @@ import {
   IonToggle,
   getMode,
 } from '@ionic/react';
-import {
-  logoReact,
-  call,
-  document,
-  logoIonic,
-  hammer,
-  restaurant,
-  cog,
-  colorPalette,
-  construct,
-  compass,
-  star,
-} from 'ionicons/icons';
+import { star } from 'ionicons/icons';
 import React, { useState } from 'react';
 
 import './SessionListFilter.css';
 
 import { connect } from '../data/connect';
-import { setFavoritesOnly, updateFilteredTracks } from '../data/sessions/sessions.actions';
+import { setFavoritesOnly, updateFilteredCategories } from '../data/sessions/sessions.actions';
+import { GENERAL_FILTER } from '../models/Schedule';
+import { categoryColor } from '../util/categoryColor';
 
 interface OwnProps {
   onDismissModal: () => void;
 }
 
 interface StateProps {
-  allTracks: string[];
-  filteredTracks: string[];
+  allCategories: string[];
+  filteredCategories: string[];
   favoritesOnly: boolean;
 }
 
 interface DispatchProps {
-  updateFilteredTracks: typeof updateFilteredTracks;
+  updateFilteredCategories: typeof updateFilteredCategories;
   setFavoritesOnly: typeof setFavoritesOnly;
 }
 
 type SessionListFilterProps = OwnProps & StateProps & DispatchProps;
 
 const SessionListFilter: React.FC<SessionListFilterProps> = ({
-  allTracks,
-  filteredTracks,
+  allCategories,
+  filteredCategories,
   favoritesOnly,
   onDismissModal,
-  updateFilteredTracks,
+  updateFilteredCategories,
   setFavoritesOnly,
 }) => {
   const ios = getMode() === 'ios';
   // The changes stay here until Done, so Cancel, swiping the iOS card down, or tapping the backdrop discards them.
-  const [draftTracks, setDraftTracks] = useState(filteredTracks);
+  const [draftCategories, setDraftCategories] = useState(filteredCategories);
   const [draftFavoritesOnly, setDraftFavoritesOnly] = useState(favoritesOnly);
 
-  const toggleTrackFilter = (track: string) => {
-    setDraftTracks((tracks) => (tracks.includes(track) ? tracks.filter((x) => x !== track) : [...tracks, track]));
+  // Events like meals have no category, so General is a separate row for general events, sorted alphabetically with the categories
+  const categoryRows = [GENERAL_FILTER, ...allCategories].sort((a, b) => a.localeCompare(b));
+
+  const toggleCategory = (category: string) => {
+    setDraftCategories((categories) =>
+      categories.includes(category) ? categories.filter((x) => x !== category) : [...categories, category],
+    );
   };
 
   const handleDone = () => {
-    updateFilteredTracks(draftTracks);
+    updateFilteredCategories(draftCategories);
     setFavoritesOnly(draftFavoritesOnly);
     onDismissModal();
   };
 
   const handleReset = () => {
     setDraftFavoritesOnly(false);
-    setDraftTracks([]);
+    setDraftCategories([]);
   };
 
   const handleDeselectAll = () => {
-    setDraftTracks([]);
+    setDraftCategories([]);
   };
 
   const handleSelectAll = () => {
-    setDraftTracks([...allTracks]);
-  };
-
-  const iconMap: { [key: string]: any } = {
-    React: logoReact,
-    Documentation: document,
-    Food: restaurant,
-    Ionic: logoIonic,
-    Tooling: hammer,
-    Design: colorPalette,
-    Services: cog,
-    Workshop: construct,
-    Navigation: compass,
-    Communication: call,
+    setDraftCategories([GENERAL_FILTER, ...allCategories]);
   };
 
   return (
@@ -122,7 +104,7 @@ const SessionListFilter: React.FC<SessionListFilterProps> = ({
       <IonContent className="session-list-filter">
         <IonList lines={ios ? 'inset' : 'full'}>
           <IonItem>
-            {ios && <IonIcon slot="start" icon={star} color="medium" aria-hidden="true" />}
+            <IonIcon slot="start" icon={star} color="medium" aria-hidden="true" />
             <IonToggle checked={draftFavoritesOnly} onIonChange={(e) => setDraftFavoritesOnly(e.detail.checked)}>
               Favorites only
             </IonToggle>
@@ -130,18 +112,25 @@ const SessionListFilter: React.FC<SessionListFilterProps> = ({
         </IonList>
 
         <IonList lines={ios ? 'inset' : 'full'}>
-          <IonListHeader>Tracks</IonListHeader>
+          <IonListHeader>Categories</IonListHeader>
 
-          {allTracks.map((track) => (
-            <IonItem key={track}>
-              {ios && <IonIcon slot="start" icon={iconMap[track]} color="medium" aria-hidden="true" />}
+          {categoryRows.map((category) => (
+            <IonItem
+              key={category}
+              style={
+                {
+                  '--category-color':
+                    category === GENERAL_FILTER ? 'var(--ion-color-general)' : categoryColor(category),
+                } as React.CSSProperties
+              }
+            >
+              <span className="category-dot" slot="start" aria-hidden="true" />
               <IonCheckbox
-                onIonChange={() => toggleTrackFilter(track)}
-                checked={draftTracks.includes(track)}
-                color="primary"
-                value={track}
+                onIonChange={() => toggleCategory(category)}
+                checked={draftCategories.includes(category)}
+                value={category}
               >
-                {track}
+                {category}
               </IonCheckbox>
             </IonItem>
           ))}
@@ -164,12 +153,12 @@ const SessionListFilter: React.FC<SessionListFilterProps> = ({
 
 export default connect<OwnProps, StateProps, DispatchProps>({
   mapStateToProps: (state) => ({
-    allTracks: state.data.allTracks,
-    filteredTracks: state.data.filteredTracks,
+    allCategories: state.data.allCategories,
+    filteredCategories: state.data.filteredCategories,
     favoritesOnly: state.data.favoritesOnly,
   }),
   mapDispatchToProps: {
-    updateFilteredTracks,
+    updateFilteredCategories,
     setFavoritesOnly,
   },
   component: SessionListFilter,

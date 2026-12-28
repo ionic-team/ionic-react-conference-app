@@ -2,6 +2,7 @@ import { createSelector } from 'reselect';
 
 import type { Location } from '../models/Location';
 import type { Schedule, Session, ScheduleGroup } from '../models/Schedule';
+import { GENERAL_FILTER } from '../models/Schedule';
 import type { Speaker } from '../models/Speaker';
 
 import type { AppState } from './state';
@@ -10,7 +11,7 @@ export const getScheduleDays = (state: AppState): Schedule[] => state.data.sched
 const getSelectedDate = (state: AppState) => state.data.selectedDate;
 export const getSpeakers = (state: AppState): Speaker[] => state.data.speakers;
 const getSessions = (state: AppState) => state.data.sessions;
-const getFilteredTracks = (state: AppState) => state.data.filteredTracks;
+const getFilteredCategories = (state: AppState) => state.data.filteredCategories;
 const getFavoriteIds = (state: AppState) => state.data.favorites;
 const getSearchText = (state: AppState) => state.data.searchText;
 
@@ -37,33 +38,42 @@ export const getSelectedDay = createSelector(
   (days, selectedDate): Schedule => days.find((day) => day.date === selectedDate) ?? days[0] ?? noSchedule,
 );
 
-export const getFilteredSchedule = createSelector(getSelectedDay, getFilteredTracks, (schedule, filteredTracks) => {
-  const groups: ScheduleGroup[] = [];
+export const getFilteredSchedule = createSelector(
+  getSelectedDay,
+  getFilteredCategories,
+  (schedule, filteredCategories) => {
+    const groups: ScheduleGroup[] = [];
 
-  // Sort the groups by time
-  const sortedGroups = [...schedule.groups].sort((a, b) => Date.parse(a.time) - Date.parse(b.time));
+    // Sort the groups by time
+    const sortedGroups = [...schedule.groups].sort((a, b) => Date.parse(a.time) - Date.parse(b.time));
 
-  sortedGroups.forEach((group: ScheduleGroup) => {
-    // A session is listed once, even when more than one of its tracks is selected.
-    const sessions = group.sessions.filter((session) => session.tracks.some((track) => filteredTracks.includes(track)));
+    sortedGroups.forEach((group: ScheduleGroup) => {
+      // A session is listed once, even when more than one of its categories is selected.
+      // General events like meals have no category, so they are listed while General is selected.
+      const sessions = group.sessions.filter((session) =>
+        session.categories.length
+          ? session.categories.some((category) => filteredCategories.includes(category))
+          : filteredCategories.includes(GENERAL_FILTER),
+      );
 
-    if (sessions.length) {
-      // Sort sessions within each group by start time
-      const sortedSessions = sessions.sort((a, b) => Date.parse(a.timeStart) - Date.parse(b.timeStart));
+      if (sessions.length) {
+        // Sort sessions within each group by start time
+        const sortedSessions = sessions.sort((a, b) => Date.parse(a.timeStart) - Date.parse(b.timeStart));
 
-      const groupToAdd: ScheduleGroup = {
-        time: group.time,
-        sessions: sortedSessions,
-      };
-      groups.push(groupToAdd);
-    }
-  });
+        const groupToAdd: ScheduleGroup = {
+          time: group.time,
+          sessions: sortedSessions,
+        };
+        groups.push(groupToAdd);
+      }
+    });
 
-  return {
-    date: schedule.date,
-    groups,
-  } as Schedule;
-});
+    return {
+      date: schedule.date,
+      groups,
+    } as Schedule;
+  },
+);
 
 export const getSearchedSchedule = createSelector(getFilteredSchedule, getSearchText, (schedule, searchText) => {
   if (!searchText) {

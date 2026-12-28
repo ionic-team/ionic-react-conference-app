@@ -1,73 +1,183 @@
 #session-detail-page {
-  .session-track-ionic {
-    color: var(--ion-color-primary);
+  .session-header {
+    padding: 16px 16px 0;
   }
 
-  .session-track-react {
-    color: var(--ion-color-react);
+  .session-header .category-chips {
+    margin-bottom: 12px;
   }
 
-  .session-track-communication {
-    color: var(--ion-color-communication);
-  }
-
-  .session-track-tooling {
-    color: var(--ion-color-tooling);
-  }
-
-  .session-track-services {
-    color: var(--ion-color-services);
-  }
-
-  .session-track-design {
-    color: var(--ion-color-design);
-  }
-
-  .session-track-workshop {
-    color: var(--ion-color-workshop);
-  }
-
-  .session-track-food {
-    color: var(--ion-color-food);
-  }
-
-  .session-track-documentation {
-    color: var(--ion-color-documentation);
-  }
-
-  .session-track-navigation {
-    color: var(--ion-color-navigation);
-  }
-
-  .show-favorite {
-    position: relative;
-  }
-
-  .icon-heart-empty {
-    position: absolute;
-    top: 5px;
-    right: 5px;
-    transform: scale(1);
-    transition: transform 0.3s ease;
-  }
-
-  .icon-heart {
-    position: absolute;
-    top: 5px;
-    right: 5px;
-    transform: scale(0);
-    transition: transform 0.3s ease;
-  }
-
-  .show-favorite .icon-heart {
-    transform: scale(1);
-  }
-
-  .show-favorite .icon-heart-empty {
-    transform: scale(0);
-  }
-
-  h1 {
+  .session-header h1 {
     margin: 0;
+    font-size: 26px;
+    font-weight: 600;
   }
+
+  .description {
+    margin: 0;
+    padding: 0 16px 8px;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+}
+
+.ios #session-detail-page {
+  .session-header,
+  .description {
+    padding-inline: 20px;
+  }
+
+  // iOS sets body text a little tighter than Material Design
+  .description {
+    line-height: 1.4;
+  }
+
+  // The speaker titles use the secondary text color so they stay readable on the grouped list
+  ion-item p {
+    color: var(--ion-text-color-step-400, #666666);
+  }
+}
+
+// The time leads the session, beside a date tile like a calendar's
+#session-detail-page .session-info {
+  padding: 20px 16px 16px;
+}
+
+.ios #session-detail-page .session-info {
+  padding-inline: 20px;
+}
+
+#session-detail-page .session-when {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+#session-detail-page .date-tile {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  width: 68px;
+  overflow: hidden;
+}
+
+#session-detail-page .date-tile-month {
+  width: 100%;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+#session-detail-page .date-tile-day {
+  font-size: 30px;
+  line-height: 1.15;
+}
+
+// iOS shows the month in the primary color over a light day number, like a calendar
+.ios #session-detail-page .date-tile {
+  padding: 8px 0 10px;
+  border-radius: 14px;
+  background: var(--ion-item-background, #ffffff);
+}
+
+.ios #session-detail-page .date-tile-month {
+  color: var(--ion-color-primary);
+}
+
+.ios #session-detail-page .date-tile-day {
+  font-weight: 300;
+}
+
+// Material Design 2 shows the tile as a raised surface with the month on a primary band
+.md #session-detail-page .date-tile {
+  padding-bottom: 6px;
+  border-radius: 4px;
+  background: var(--ion-card-background, #ffffff);
+  box-shadow:
+    0 2px 1px -1px rgb(0 0 0 / 20%),
+    0 1px 1px 0 rgb(0 0 0 / 14%),
+    0 1px 3px 0 rgb(0 0 0 / 12%);
+}
+
+.md #session-detail-page .date-tile-month {
+  margin-bottom: 4px;
+  padding: 4px 0;
+  background: var(--ion-color-primary);
+  color: var(--ion-color-primary-contrast);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.md #session-detail-page .date-tile-day {
+  font-weight: 400;
+}
+
+#session-detail-page .session-when p {
+  margin: 0;
+}
+
+#session-detail-page .session-date {
+  color: var(--ion-text-color-step-400, #666666);
+  font-size: 15px;
+}
+
+// The date tile shows the month and day, so they are only read out to screen readers
+#session-detail-page .session-date-rest {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+// The start and end times are the largest metadata so they scan at a glance
+#session-detail-page .session-time {
+  margin-top: 2px;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.md #session-detail-page .session-time {
+  font-size: 20px;
+  font-weight: 500;
+}
+
+#session-detail-page .session-duration {
+  margin-top: 2px;
+  color: var(--ion-text-color-step-300, #4d4d4d);
+  font-size: 14px;
+}
+
+#session-detail-page .session-location {
+  display: flex;
+  align-items: center;
+  margin: 24px 0 0;
+  color: var(--ion-text-color-step-250, #404040);
+  font-size: 15px;
+  gap: 8px;
+}
+
+#session-detail-page .session-location ion-icon {
+  flex: none;
+  color: var(--ion-color-primary);
+  font-size: 18px;
+}
+
+// Material Design 2 shows icons in a medium emphasis grey
+.md #session-detail-page .session-location ion-icon {
+  color: rgba(var(--ion-text-color-rgb, 0, 0, 0), 0.54);
+}
+
+// Material Design 2 shows the Speakers heading in secondary text so it reads as a label rather than a link
+.md #session-detail-page ion-list-header {
+  --color: var(--ion-text-color-step-400, #666666);
+}
+
+// The dividers only separate speakers, so the last row has none
+.md #session-detail-page ion-item:last-child {
+  --inner-border-width: 0;
 }

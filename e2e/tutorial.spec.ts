@@ -26,7 +26,7 @@ test.describe('Tutorial', () => {
     await page.getByRole('button', { name: 'Skip' }).click({ timeout: APP_LOAD_TIMEOUT });
 
     await expect(page).toHaveURL(/\/tabs\/schedule$/);
-    await expect(sessionLink(page, 'Breakfast')).toBeVisible();
+    await expect(sessionLink(page, 'Registration and Badge Pickup')).toBeVisible();
   });
 
   test('finishing the slides with Continue opens the schedule', async ({ page }) => {
@@ -42,7 +42,7 @@ test.describe('Tutorial', () => {
     await tutorial.getByRole('button', { name: 'Continue' }).click();
 
     await expect(page).toHaveURL(/\/tabs\/schedule$/);
-    await expect(sessionLink(page, 'Breakfast')).toBeVisible();
+    await expect(sessionLink(page, 'Registration and Badge Pickup')).toBeVisible();
   });
 
   test('does not show the tutorial again after it is completed', async ({ page }) => {
@@ -53,7 +53,7 @@ test.describe('Tutorial', () => {
     await page.goto('/');
 
     await expect(page).toHaveURL(/\/tabs\/schedule$/, { timeout: APP_LOAD_TIMEOUT });
-    await expect(sessionLink(page, 'Breakfast')).toBeVisible();
+    await expect(sessionLink(page, 'Registration and Badge Pickup')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Skip' })).toBeHidden();
   });
 

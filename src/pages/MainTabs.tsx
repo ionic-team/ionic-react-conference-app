@@ -23,6 +23,7 @@ const MainTabs: React.FC<MainTabsProps> = () => {
         */}
         <Route path="schedule" element={<SchedulePage />} />
         <Route path="schedule/:id" element={<SessionDetail />} />
+        <Route path="schedule/speakers/:id" element={<SpeakerDetail />} />
         <Route path="speakers" element={<SpeakerList />} />
         <Route path="speakers/:id" element={<SpeakerDetail />} />
         <Route path="speakers/sessions/:id" element={<SessionDetail />} />
