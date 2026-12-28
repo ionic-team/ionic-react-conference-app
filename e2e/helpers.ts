@@ -122,15 +122,27 @@ export const submitCredentials = async (
 ): Promise<void> => {
   const form = visiblePage(page, pageId);
   await form.getByRole('textbox', { name: 'Username' }).fill(username);
-  await form.getByRole('textbox', { name: 'Password' }).fill('secret');
+  await passwordInput(form).fill('secret');
   await form.getByRole('button', { name: button }).click();
   await expect(page).toHaveURL(/\/tabs\/schedule$/);
 };
 
-export const login = async (page: Page, username: string): Promise<void> => {
-  await navigateFromMenu(page, 'Login');
-  await submitCredentials(page, 'login-page', 'Login', username);
+// Opens the Sign In page from the card at the top of the menu, which shows who is signed in once they are.
+export const openSignIn = async (page: Page): Promise<void> => {
+  const menu = await openMenu(page);
+  await menu.getByRole('link', { name: /^Sign In/ }).click();
+  await expect(menu).toBeHidden();
+  await expect(page).toHaveURL(/\/signin$/);
 };
+
+export const signIn = async (page: Page, username: string): Promise<void> => {
+  await openSignIn(page);
+  await submitCredentials(page, 'signin-page', 'Sign In', username);
+};
+
+// On iOS, Ionic briefly clones a focused input while it scrolls it into view
+export const passwordInput = (scope: Page | Locator): Locator =>
+  scope.getByRole('textbox', { name: 'Password' }).and(scope.locator(':not(.cloned-input)'));
 
 function escapeRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

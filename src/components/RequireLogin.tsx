@@ -15,7 +15,7 @@ interface StateProps {
 interface RequireLoginProps extends OwnProps, StateProps {}
 
 /**
- * Sends a logged out user who opens its page to the login page.
+ * Sends a logged out user who opens its page to the sign in page.
  */
 const RequireLogin: React.FC<RequireLoginProps> = ({ children, isLoggedin, loading }) => {
   const location = useLocation();
@@ -28,7 +28,7 @@ const RequireLogin: React.FC<RequireLoginProps> = ({ children, isLoggedin, loadi
 
   // A page stays mounted after it is left, so only redirect while this page is the one being shown.
   if (!isLoggedin && location.pathname === routePath.pathname) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/signin" replace />;
   }
 
   // Stay mounted while logged out: Ionic keeps a page it has left in the outlet, and a page that unmounts and

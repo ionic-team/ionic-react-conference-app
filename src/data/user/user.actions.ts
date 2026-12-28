@@ -1,5 +1,5 @@
 import type { ActionType } from '../../util/types';
-import { getUserData, setIsLoggedInData, setUsernameData, setHasSeenTutorialData } from '../dataApi';
+import { getUserData, setIsLoggedInData, setUsernameData, setHasSeenTutorialData, setPictureData } from '../dataApi';
 
 import type { UserState } from './user.state';
 
@@ -46,6 +46,26 @@ export const setUsername =
     } as const;
   };
 
+export const setPicture =
+  (picture?: string) =>
+  async (
+    _dispatch: React.Dispatch<any>,
+  ): Promise<{ readonly type: 'set-picture'; readonly picture: string | undefined }> => {
+    await setPictureData(picture);
+    return {
+      type: 'set-picture',
+      picture,
+    } as const;
+  };
+
+// Signs out and forgets the username and the picture.
+export const logout =
+  () =>
+  async (_dispatch: React.Dispatch<any>): Promise<{ readonly type: 'logout' }> => {
+    await Promise.all([setIsLoggedInData(false), setUsernameData(undefined), setPictureData(undefined)]);
+    return { type: 'logout' } as const;
+  };
+
 export const setHasSeenTutorial =
   (hasSeenTutorial: boolean) =>
   async (
@@ -63,4 +83,6 @@ export type UserActions =
   | ActionType<typeof setData>
   | ActionType<typeof setIsLoggedIn>
   | ActionType<typeof setUsername>
+  | ActionType<typeof setPicture>
+  | ActionType<typeof logout>
   | ActionType<typeof setHasSeenTutorial>;

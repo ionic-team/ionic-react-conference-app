@@ -37,7 +37,7 @@ import './App.scss';
 import { IonApp, IonRouterOutlet, IonSplitPane, setupIonicReact } from '@ionic/react';
 import { IonReactRouter } from '@ionic/react-router';
 import React, { useEffect, useLayoutEffect } from 'react';
-import { Route } from 'react-router-dom';
+import { Navigate, Route } from 'react-router-dom';
 
 import HomeOrTutorial from './components/HomeOrTutorial';
 import Menu from './components/Menu';
@@ -49,15 +49,16 @@ import { connect } from './data/connect';
 import { loadConfData } from './data/sessions/sessions.actions';
 import { loadSettings } from './data/settings/settings.actions';
 import type { Appearance } from './data/settings/settings.state';
-import { setIsLoggedIn, setUsername, loadUserData } from './data/user/user.actions';
+import { logout, loadUserData } from './data/user/user.actions';
 import type { Schedule } from './models/Schedule';
 import Account from './pages/Account';
-import Login from './pages/Login';
 import MainTabs from './pages/MainTabs';
 import Settings from './pages/Settings';
+import Signin from './pages/Signin';
 import Signup from './pages/Signup';
 import Support from './pages/Support';
 import Tutorial from './pages/Tutorial';
+import { revealFocusedField } from './util/revealFocusedField';
 import { useSystemDarkMode } from './util/useSystemDarkMode';
 
 setupIonicReact();
@@ -81,8 +82,7 @@ interface DispatchProps {
   loadConfData: typeof loadConfData;
   loadUserData: typeof loadUserData;
   loadSettings: typeof loadSettings;
-  setIsLoggedIn: typeof setIsLoggedIn;
-  setUsername: typeof setUsername;
+  logout: typeof logout;
 }
 
 interface IonicAppProps extends StateProps, DispatchProps {}
@@ -90,8 +90,7 @@ interface IonicAppProps extends StateProps, DispatchProps {}
 const IonicApp: React.FC<IonicAppProps> = ({
   appearance,
   schedule,
-  setIsLoggedIn,
-  setUsername,
+  logout,
   loadConfData,
   loadUserData,
   loadSettings,
@@ -108,6 +107,16 @@ const IonicApp: React.FC<IonicAppProps> = ({
     loadSettings();
     loadConfData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // The keyboard opening, or switching to a taller one for a password, resizes the app
+  useEffect(() => {
+    window.addEventListener('ionKeyboardDidShow', revealFocusedField);
+    window.addEventListener('resize', revealFocusedField);
+    return () => {
+      window.removeEventListener('ionKeyboardDidShow', revealFocusedField);
+      window.removeEventListener('resize', revealFocusedField);
+    };
   }, []);
 
   return schedule.length === 0 ? (
@@ -131,16 +140,15 @@ const IonicApp: React.FC<IonicAppProps> = ({
                 </RequireLogin>
               }
             />
-            <Route path="/login" element={<Login />} />
+            <Route path="/signin" element={<Signin />} />
             <Route path="/signup" element={<Signup />} />
             <Route path="/support" element={<Support />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/tutorial" element={<Tutorial />} />
-            <Route
-              path="/logout"
-              element={<RedirectToLogin setIsLoggedIn={setIsLoggedIn} setUsername={setUsername} />}
-            />
+            <Route path="/logout" element={<RedirectToLogin logout={logout} />} />
             <Route path="/" element={<HomeOrTutorial />} />
+            {/* An unknown address opens the schedule instead of an empty page */}
+            <Route path="*" element={<Navigate to="/tabs/schedule" replace />} />
           </IonRouterOutlet>
         </IonSplitPane>
       </IonReactRouter>
@@ -159,8 +167,7 @@ const IonicAppConnected = connect<{}, StateProps, DispatchProps>({
     loadConfData,
     loadUserData,
     loadSettings,
-    setIsLoggedIn,
-    setUsername,
+    logout,
   },
   component: IonicApp,
 });

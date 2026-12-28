@@ -9,6 +9,10 @@ export function userReducer(state: UserState, action: UserActions): UserState {
       return { ...state, ...action.data };
     case 'set-username':
       return { ...state, username: action.username };
+    case 'set-picture':
+      return { ...state, picture: action.picture };
+    case 'logout':
+      return { ...state, isLoggedin: false, username: undefined, picture: undefined };
     case 'set-has-seen-tutorial':
       return { ...state, hasSeenTutorial: action.hasSeenTutorial };
     case 'set-is-loggedin':

@@ -3,7 +3,14 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { getConfData, getUserData, setHasSeenTutorialData, setIsLoggedInData, setUsernameData } from './dataApi';
+import {
+  getConfData,
+  getUserData,
+  setHasSeenTutorialData,
+  setIsLoggedInData,
+  setPictureData,
+  setUsernameData,
+} from './dataApi';
 
 vi.mock('@capacitor/preferences', () => {
   const store = new Map<string, string>();
@@ -112,5 +119,21 @@ describe('user data', () => {
 
     expect(Preferences.remove).toHaveBeenCalledWith({ key: 'username' });
     expect((await getUserData()).username).toBeUndefined();
+  });
+});
+
+describe('setPictureData', () => {
+  it('saves the picture so the user data loads it again', async () => {
+    await setPictureData('data:image/jpeg;base64,abc');
+
+    expect((await getUserData()).picture).toBe('data:image/jpeg;base64,abc');
+  });
+
+  it('removes the picture when it is cleared', async () => {
+    await setPictureData('data:image/jpeg;base64,abc');
+
+    await setPictureData(undefined);
+
+    expect((await getUserData()).picture).toBeUndefined();
   });
 });

@@ -5,12 +5,12 @@ import {
   backButton,
   favoriteButton,
   isIos,
-  login,
   navigateFromMenu,
   openMenu,
   openSchedule,
   sessionLink,
   showFavoritesOnly,
+  signIn,
   visiblePage,
   visibleTitle,
 } from './helpers';
@@ -107,7 +107,7 @@ test.describe('Settings', () => {
   });
 
   test('the Settings page opens from the menu when logged in', async ({ page }) => {
-    await login(page, 'ionitron');
+    await signIn(page, 'ionitron');
 
     await openSettings(page);
 
