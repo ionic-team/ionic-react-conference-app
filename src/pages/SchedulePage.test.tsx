@@ -21,6 +21,10 @@ const sessionNames = (list: HTMLElement) => Array.from(list.querySelectorAll('h3
 const groupTimes = (list: HTMLElement) =>
   Array.from(list.querySelectorAll('ion-item-divider')).map((divider) => divider.textContent);
 
+// The day row, in the main header on md and in the collapsible header inside the content on iOS.
+const daySegments = (container: HTMLElement) => Array.from(container.querySelectorAll('ion-segment'));
+const inContent = (element: Element) => element.closest('ion-content') !== null;
+
 describe('SchedulePage', () => {
   it('lists the sessions grouped by time', () => {
     const { container } = renderWithState(<SchedulePage />, { state: makeState() });
@@ -35,6 +39,48 @@ describe('SchedulePage', () => {
       "What's New in React",
     ]);
     expect(within(all).getByText(/9:45 am — 10:00 am: Executive Ballroom/)).toBeInTheDocument();
+  });
+
+  describe('day row', () => {
+    it('shows a button for each day', () => {
+      const { container } = renderWithState(<SchedulePage />, { state: makeState() });
+      const buttons = Array.from(daySegments(container)[0].querySelectorAll('ion-segment-button'));
+
+      expect(buttons.map((button) => button.textContent)).toEqual(['Wed 15', 'Thu 16']);
+      expect(buttons.map((button) => button.getAttribute('aria-label'))).toEqual([
+        'Wednesday, May 15',
+        'Thursday, May 16',
+      ]);
+    });
+
+    it('is only in the main header on md', () => {
+      const { container } = renderWithState(<SchedulePage />, { state: makeState() });
+
+      expect(daySegments(container).map(inContent)).toEqual([false]);
+    });
+
+    it('shows the sessions of the first day until another day is selected', () => {
+      const { container } = renderWithState(<SchedulePage />, { state: makeState() });
+
+      expect(sessionNames(lists(container).all)).not.toContain('Keynote: The Future of Ionic');
+    });
+
+    it('shows the sessions of the selected day', () => {
+      const { container } = renderWithState(<SchedulePage />, {
+        state: makeState({ data: { selectedDate: '2047-05-16' } }),
+      });
+
+      expect(groupTimes(lists(container).all)).toEqual(['9:00 am']);
+      expect(sessionNames(lists(container).all)).toEqual(['Keynote: The Future of Ionic']);
+    });
+
+    it('searches only the selected day', () => {
+      const { container } = renderWithState(<SchedulePage />, {
+        state: makeState({ data: { searchText: 'ionic', selectedDate: '2047-05-16' } }),
+      });
+
+      expect(sessionNames(lists(container).all)).toEqual(['Keynote: The Future of Ionic']);
+    });
   });
 
   it('lists only the sessions matching the search text', () => {
@@ -139,6 +185,12 @@ describe('SchedulePage', () => {
 
     afterAll(() => {
       setupIonicReact({ mode: 'md' });
+    });
+
+    it('shows the day row only in the collapsible header', () => {
+      const { container } = renderWithState(<SchedulePage />, { state: makeState() });
+
+      expect(daySegments(container).map(inContent)).toEqual([true]);
     });
 
     it('shows no Filtered by line or chips when nothing is filtered', () => {

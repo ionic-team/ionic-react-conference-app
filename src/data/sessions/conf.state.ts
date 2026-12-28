@@ -3,7 +3,12 @@ import type { Schedule, Session } from '../../models/Schedule';
 import type { Speaker } from '../../models/Speaker';
 
 export interface ConfState {
-  schedule: Schedule;
+  // One schedule per conference day, in date order
+  schedule: Schedule[];
+  // IANA time zone of the venue, for example "America/Chicago"
+  timeZone: string;
+  // Date of the day the schedule shows; the first day when unset
+  selectedDate?: string;
   sessions: Session[];
   speakers: Speaker[];
   favorites: number[];

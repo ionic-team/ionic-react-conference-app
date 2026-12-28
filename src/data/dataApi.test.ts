@@ -53,18 +53,22 @@ describe('getConfData', () => {
 
     expect(fetch).toHaveBeenCalledWith('/assets/data/data.json');
     expect(fetch).toHaveBeenCalledWith('/assets/data/locations.json');
-    expect(data.schedule.date).toBe('2047-05-17');
-    expect(data.schedule.groups).toHaveLength(8);
+    expect(data.schedule.map((day) => day.date)).toEqual(['2047-05-15', '2047-05-16', '2047-05-17']);
+    expect(data.schedule.map((day) => day.groups.length)).toEqual([8, 9, 8]);
+    expect(data.timeZone).toBe('America/Chicago');
     expect(data.speakers).toHaveLength(13);
     expect(data.locations.map((location) => location.name)).toContain('Ionic HQ');
   });
 
-  it('flattens the schedule into a list of sessions', async () => {
+  it('flattens every day of the schedule into a list of sessions', async () => {
     const data = await getConfData();
 
-    expect(data.sessions).toHaveLength(20);
+    expect(data.sessions).toHaveLength(52);
     expect(data.sessions[0].name).toBe('Breakfast');
-    expect(data.sessions.at(-1)?.name).toBe('Mobile States');
+    expect(data.sessions.find((session) => session.id === ('22' as unknown as number))?.name).toBe(
+      'Keynote: The Future of Ionic',
+    );
+    expect(data.sessions.at(-1)?.name).toBe('Closing Remarks');
   });
 
   it('collects each track once, sorted, and starts with every track shown', async () => {

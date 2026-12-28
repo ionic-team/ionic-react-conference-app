@@ -30,6 +30,9 @@ export const sessionsReducer = (state: ConfState, action: SessionsActions): Conf
     case 'set-search-text': {
       return { ...state, searchText: action.searchText };
     }
+    case 'set-selected-date': {
+      return { ...state, selectedDate: action.selectedDate };
+    }
     case 'set-menu-enabled': {
       return { ...state, menuEnabled: action.menuEnabled };
     }

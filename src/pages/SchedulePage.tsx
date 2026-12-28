@@ -14,6 +14,9 @@ import {
   IonModal,
   IonHeader,
   IonRippleEffect,
+  IonSegment,
+  IonSegmentButton,
+  IonLabel,
   getConfig,
 } from '@ionic/react';
 import { caretDown, checkmark, options, search } from 'ionicons/icons';
@@ -24,13 +27,16 @@ import SessionListFilter from '../components/SessionListFilter';
 import ShareSocialFab from '../components/ShareSocialFab';
 import { connect } from '../data/connect';
 import * as selectors from '../data/selectors';
-import { setFavoritesOnly, setSearchText } from '../data/sessions/sessions.actions';
+import { setFavoritesOnly, setSearchText, setSelectedDate } from '../data/sessions/sessions.actions';
 import type { Schedule } from '../models/Schedule';
+import { formatDayLong, formatDayShort } from '../util/scheduleTime';
 import './SchedulePage.scss';
 
 interface OwnProps {}
 
 interface StateProps {
+  days: Schedule[];
+  selectedDate: string;
   schedule: Schedule;
   favoritesSchedule: Schedule;
   favoritesOnly: boolean;
@@ -42,11 +48,14 @@ interface StateProps {
 interface DispatchProps {
   setSearchText: typeof setSearchText;
   setFavoritesOnly: typeof setFavoritesOnly;
+  setSelectedDate: typeof setSelectedDate;
 }
 
 type SchedulePageProps = OwnProps & StateProps & DispatchProps;
 
 const SchedulePage: React.FC<SchedulePageProps> = ({
+  days,
+  selectedDate,
   favoritesSchedule,
   favoritesOnly,
   allTracks,
@@ -54,11 +63,13 @@ const SchedulePage: React.FC<SchedulePageProps> = ({
   schedule,
   setSearchText,
   setFavoritesOnly,
+  setSelectedDate,
   mode,
 }) => {
   const [showSearchbar, setShowSearchbar] = useState<boolean>(false);
   const [showFilterModal, setShowFilterModal] = useState(false);
   const ionRefresherRef = useRef<HTMLIonRefresherElement>(null);
+  const contentRef = useRef<HTMLIonContentElement>(null);
   const [showCompleteToast, setShowCompleteToast] = useState(false);
 
   const [pageElement, setPageElement] = useState<HTMLElement | null>(null);
@@ -76,6 +87,24 @@ const SchedulePage: React.FC<SchedulePageProps> = ({
       setShowCompleteToast(true);
     }, 2500);
   };
+
+  const selectDay = (date: string) => {
+    setSelectedDate(date);
+    contentRef.current?.scrollToTop();
+  };
+
+  // One button per conference day. md shows it under the title and iOS under the large title and searchbar.
+  const dayRow = (
+    <IonToolbar>
+      <IonSegment value={selectedDate} onIonChange={(e) => selectDay(String(e.detail.value))}>
+        {days.map((day) => (
+          <IonSegmentButton key={day.date} value={day.date} aria-label={formatDayLong(day.date)}>
+            <IonLabel>{formatDayShort(day.date)}</IonLabel>
+          </IonSegmentButton>
+        ))}
+      </IonSegment>
+    </IonToolbar>
+  );
 
   return (
     <IonPage ref={setPageElement} id="schedule-page">
@@ -113,9 +142,10 @@ const SchedulePage: React.FC<SchedulePageProps> = ({
             )}
           </IonButtons>
         </IonToolbar>
+        {!ios && dayRow}
       </IonHeader>
 
-      <IonContent fullscreen={true}>
+      <IonContent ref={contentRef} fullscreen={true}>
         <IonHeader collapse="condense">
           <IonToolbar>
             <IonTitle size="large">Schedule</IonTitle>
@@ -126,6 +156,7 @@ const SchedulePage: React.FC<SchedulePageProps> = ({
               onIonInput={(e: CustomEvent) => setSearchText(e.detail.value)}
             ></IonSearchbar>
           </IonToolbar>
+          {ios && dayRow}
         </IonHeader>
 
         <IonRefresher slot="fixed" ref={ionRefresherRef} onIonRefresh={doRefresh}>
@@ -187,6 +218,8 @@ const SchedulePage: React.FC<SchedulePageProps> = ({
 
 export default connect<OwnProps, StateProps, DispatchProps>({
   mapStateToProps: (state) => ({
+    days: selectors.getScheduleDays(state),
+    selectedDate: selectors.getSelectedDay(state).date,
     schedule: selectors.getSearchedSchedule(state),
     favoritesSchedule: selectors.getGroupedFavorites(state),
     favoritesOnly: state.data.favoritesOnly,
@@ -197,6 +230,7 @@ export default connect<OwnProps, StateProps, DispatchProps>({
   mapDispatchToProps: {
     setSearchText,
     setFavoritesOnly,
+    setSelectedDate,
   },
   component: React.memo(SchedulePage),
 });
